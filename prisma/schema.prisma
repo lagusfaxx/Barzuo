@@ -1,0 +1,382 @@
+// BARZUO — Web pública + CMS + POS
+// PostgreSQL + Prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Usuarios y control de acceso
+// ---------------------------------------------------------------------------
+
+enum Role {
+  ADMIN
+  MANAGER
+  WAITER
+  KITCHEN
+  BAR
+}
+
+model User {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         Role      @default(WAITER)
+  /// PIN corto opcional para login rápido en tablet del salón
+  pinHash      String?
+  active       Boolean   @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  ordersOpened   Order[]       @relation("OrderWaiter")
+  ordersClosed   Order[]       @relation("OrderClosedBy")
+  tablesAssigned Table[]       @relation("TableWaiter")
+  orderEvents    OrderEvent[]
+  auditLogs      AuditLog[]
+  sessions       Session[]
+
+  @@index([role, active])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Hash SHA-256 del refresh token; el JWT de acceso vive en cookie httpOnly
+  tokenHash String   @unique
+  userAgent String?
+  ip        String?
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+// ---------------------------------------------------------------------------
+// Contenido público: eventos / cartelera
+// ---------------------------------------------------------------------------
+
+enum EventStatus {
+  DRAFT
+  PUBLISHED
+  CANCELLED
+  SOLD_OUT
+}
+
+model EventCategory {
+  id       String  @id @default(cuid())
+  name     String  @unique
+  slug     String  @unique
+  color    String  @default("#b31226")
+  position Int     @default(0)
+  active   Boolean @default(true)
+
+  events Event[]
+}
+
+model Event {
+  id          String      @id @default(cuid())
+  title       String
+  slug        String      @unique
+  subtitle    String?
+  description String?     @db.Text
+  extraInfo   String?     @db.Text
+  artist      String?
+  imageUrl    String?
+  posterUrl   String?
+  startsAt    DateTime
+  endsAt      DateTime?
+  doorsAt     DateTime?
+  coverPrice  Decimal?    @db.Decimal(10, 2)
+  ticketUrl   String?
+  capacity    Int?
+  status      EventStatus @default(DRAFT)
+  featured    Boolean     @default(false)
+  categoryId  String?
+  category    EventCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([status, startsAt])
+  @@index([featured, startsAt])
+}
+
+// ---------------------------------------------------------------------------
+// Menú
+// ---------------------------------------------------------------------------
+
+/// Estación de despacho: define a qué comanda va cada producto
+enum Station {
+  KITCHEN
+  BAR
+}
+
+model MenuCategory {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  description String?
+  /// Estación por defecto de los productos de la categoría
+  station     Station  @default(BAR)
+  icon        String?
+  imageUrl    String?
+  position    Int      @default(0)
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  products MenuProduct[]
+
+  @@index([active, position])
+}
+
+model MenuProduct {
+  id          String       @id @default(cuid())
+  name        String
+  slug        String       @unique
+  description String?      @db.Text
+  price       Decimal      @db.Decimal(10, 2)
+  imageUrl    String?
+  categoryId  String
+  category    MenuCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  /// Si es null hereda la estación de la categoría
+  station     Station?
+  available   Boolean      @default(true)
+  featured    Boolean      @default(false)
+  /// Visible en la carta pública (algunos ítems son sólo de uso interno)
+  publicVisible Boolean    @default(true)
+  position    Int          @default(0)
+  /// Minutos estimados de preparación, usado por el KDS
+  prepMinutes Int?
+  allergens   String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  orderItems OrderItem[]
+
+  @@index([categoryId, position])
+  @@index([available, featured])
+}
+
+// ---------------------------------------------------------------------------
+// Salón: mesas
+// ---------------------------------------------------------------------------
+
+enum TableStatus {
+  AVAILABLE
+  OCCUPIED
+  BILL_REQUESTED
+  RESERVED
+  DISABLED
+}
+
+model Zone {
+  id       String  @id @default(cuid())
+  name     String  @unique
+  position Int     @default(0)
+  active   Boolean @default(true)
+
+  tables Table[]
+}
+
+model Table {
+  id        String      @id @default(cuid())
+  /// Número/nombre visible: "8", "Barra 3", "Terraza 2"
+  label     String      @unique
+  capacity  Int         @default(4)
+  zoneId    String?
+  zone      Zone?       @relation(fields: [zoneId], references: [id], onDelete: SetNull)
+  status    TableStatus @default(AVAILABLE)
+  active    Boolean     @default(true)
+  /// Posición en el plano visual del salón (grid 0..n)
+  posX      Int         @default(0)
+  posY      Int         @default(0)
+  waiterId  String?
+  waiter    User?       @relation("TableWaiter", fields: [waiterId], references: [id], onDelete: SetNull)
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  orders Order[]
+
+  @@index([active, status])
+}
+
+// ---------------------------------------------------------------------------
+// Pedidos y comandas
+// ---------------------------------------------------------------------------
+
+enum OrderStatus {
+  /// Borrador: el camarero está armando el pedido, no salió a estaciones
+  OPEN
+  /// Enviado a cocina/barra, con ítems en curso
+  IN_PROGRESS
+  /// Todo lo enviado está listo/entregado
+  READY
+  /// Cuenta solicitada
+  BILL_REQUESTED
+  CLOSED
+  CANCELLED
+}
+
+enum OrderItemStatus {
+  DRAFT
+  SENT
+  PREPARING
+  READY
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  CASH
+  CARD
+  TRANSFER
+  OTHER
+  MIXED
+}
+
+model Order {
+  id        String      @id @default(cuid())
+  /// Código corto legible: #A-0142
+  code      String      @unique
+  tableId   String?
+  table     Table?      @relation(fields: [tableId], references: [id], onDelete: SetNull)
+  waiterId  String?
+  waiter    User?       @relation("OrderWaiter", fields: [waiterId], references: [id], onDelete: SetNull)
+  status    OrderStatus @default(OPEN)
+  guests    Int         @default(1)
+  notes     String?
+  /// Nombre de cuenta cuando una mesa se divide: "Cuenta 1", "Juan"
+  label     String?
+  subtotal  Decimal     @db.Decimal(10, 2) @default(0)
+  discount  Decimal     @db.Decimal(10, 2) @default(0)
+  tip       Decimal     @db.Decimal(10, 2) @default(0)
+  total     Decimal     @db.Decimal(10, 2) @default(0)
+  paymentMethod PaymentMethod?
+  openedAt  DateTime    @default(now())
+  closedAt  DateTime?
+  closedById String?
+  closedBy  User?       @relation("OrderClosedBy", fields: [closedById], references: [id], onDelete: SetNull)
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  items   OrderItem[]
+  tickets Ticket[]
+  events  OrderEvent[]
+
+  @@index([status, openedAt])
+  @@index([tableId, status])
+}
+
+model OrderItem {
+  id        String          @id @default(cuid())
+  orderId   String
+  order     Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String?
+  product   MenuProduct?    @relation(fields: [productId], references: [id], onDelete: SetNull)
+  /// Snapshot: el histórico no debe cambiar si el producto se edita o borra
+  nameSnapshot String
+  unitPrice Decimal         @db.Decimal(10, 2)
+  quantity  Int             @default(1)
+  note      String?
+  station   Station
+  status    OrderItemStatus @default(DRAFT)
+  ticketId  String?
+  ticket    Ticket?         @relation(fields: [ticketId], references: [id], onDelete: SetNull)
+  sentAt    DateTime?
+  readyAt   DateTime?
+  deliveredAt DateTime?
+  cancelledReason String?
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  @@index([orderId, status])
+  @@index([ticketId])
+}
+
+enum TicketStatus {
+  NEW
+  PREPARING
+  READY
+  DELIVERED
+  CANCELLED
+}
+
+model Ticket {
+  id        String       @id @default(cuid())
+  code      String       @unique
+  orderId   String
+  order     Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  station   Station
+  status    TicketStatus @default(NEW)
+  /// Prioridad manual desde el POS (urgente)
+  priority  Boolean      @default(false)
+  note      String?
+  createdAt DateTime     @default(now())
+  startedAt DateTime?
+  readyAt   DateTime?
+  deliveredAt DateTime?
+  updatedAt DateTime     @updatedAt
+
+  items OrderItem[]
+
+  @@index([station, status, createdAt])
+}
+
+/// Historial de cambios de una cuenta (auditoría operativa del POS)
+model OrderEvent {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  type      String
+  message   String
+  meta      Json?
+  createdAt DateTime @default(now())
+
+  @@index([orderId, createdAt])
+}
+
+// ---------------------------------------------------------------------------
+// Contenido y configuración del sitio
+// ---------------------------------------------------------------------------
+
+model GalleryImage {
+  id        String   @id @default(cuid())
+  url       String
+  caption   String?
+  position  Int      @default(0)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  @@index([active, position])
+}
+
+model SiteSetting {
+  key       String   @id
+  value     String   @db.Text
+  updatedAt DateTime @updatedAt
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String
+  entity    String
+  entityId  String?
+  meta      Json?
+  ip        String?
+  createdAt DateTime @default(now())
+
+  @@index([entity, createdAt])
+}

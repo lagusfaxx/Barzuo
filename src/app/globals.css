@@ -1,0 +1,191 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --font-display: 'Playfair Display', Georgia, serif;
+    --font-cond: 'Oswald', 'Arial Narrow', sans-serif;
+    --font-sans: 'Inter', system-ui, sans-serif;
+  }
+
+  * {
+    @apply border-ink-line;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-ink text-bone font-sans antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    @apply bg-blood text-bone;
+  }
+
+  /* Scrollbar discreta, coherente con la paleta nocturna */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #0b0b0d;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #2a2a30;
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #3a3a42;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-blood-500 ring-offset-2 ring-offset-ink;
+  }
+
+  input[type='number']::-webkit-outer-spin-button,
+  input[type='number']::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+}
+
+@layer components {
+  /* --- Tipografía de marca ------------------------------------------------ */
+
+  .eyebrow {
+    @apply font-cond text-xs uppercase tracking-[0.35em] text-blood-400;
+  }
+
+  .display-xl {
+    @apply font-display font-black leading-[0.92] tracking-tight;
+    font-size: clamp(2.75rem, 9vw, 7rem);
+  }
+
+  .display-lg {
+    @apply font-display font-black leading-[0.95] tracking-tight;
+    font-size: clamp(2.25rem, 6vw, 4.5rem);
+  }
+
+  .display-md {
+    @apply font-display font-bold leading-tight;
+    font-size: clamp(1.75rem, 3.5vw, 2.75rem);
+  }
+
+  /* --- Superficies -------------------------------------------------------- */
+
+  .surface {
+    @apply rounded-2xl border border-ink-line bg-ink-soft/80 backdrop-blur-sm;
+  }
+
+  .surface-raised {
+    @apply rounded-2xl border border-ink-line bg-ink-raised;
+  }
+
+  .hairline {
+    @apply h-px w-full bg-gradient-to-r from-transparent via-ink-line to-transparent;
+  }
+
+  /* Textura de grano sutil sobre fondos oscuros */
+  .grain::after {
+    content: '';
+    @apply pointer-events-none absolute inset-0 bg-grain opacity-[0.05] mix-blend-overlay;
+  }
+
+  /* --- Botones ------------------------------------------------------------ */
+
+  .btn {
+    @apply inline-flex select-none items-center justify-center gap-2 rounded-full px-6 py-3
+      font-cond text-sm uppercase tracking-[0.18em] transition-all duration-200
+      disabled:pointer-events-none disabled:opacity-45;
+  }
+
+  .btn-primary {
+    @apply btn bg-blood text-bone shadow-glow-sm hover:bg-blood-500 hover:shadow-glow
+      active:scale-[0.98];
+  }
+
+  .btn-ghost {
+    @apply btn border border-ink-line bg-transparent text-bone hover:border-blood-600
+      hover:bg-blood-900/20 active:scale-[0.98];
+  }
+
+  .btn-quiet {
+    @apply btn px-4 py-2 text-bone-muted hover:text-bone;
+  }
+
+  /* --- Formularios -------------------------------------------------------- */
+
+  .field {
+    @apply w-full rounded-xl border border-ink-line bg-ink-soft px-4 py-3 text-bone
+      placeholder:text-bone-dim transition-colors
+      focus:border-blood-600 focus:outline-none focus:ring-1 focus:ring-blood-600;
+  }
+
+  .field-label {
+    @apply mb-1.5 block font-cond text-xs uppercase tracking-[0.18em] text-bone-muted;
+  }
+
+  .field-error {
+    @apply mt-1.5 text-sm text-blood-300;
+  }
+
+  /* --- Enlaces con subrayado animado -------------------------------------- */
+
+  .link-underline {
+    @apply relative;
+  }
+  .link-underline::after {
+    content: '';
+    @apply absolute -bottom-1 left-0 h-px w-0 bg-blood-500 transition-all duration-300;
+  }
+  .link-underline:hover::after {
+    @apply w-full;
+  }
+
+  /* --- Skeletons ---------------------------------------------------------- */
+
+  .skeleton {
+    @apply relative overflow-hidden rounded-xl bg-ink-raised;
+  }
+  .skeleton::after {
+    content: '';
+    @apply absolute inset-0 -translate-x-full animate-shimmer
+      bg-gradient-to-r from-transparent via-white/[0.06] to-transparent;
+  }
+}
+
+@layer utilities {
+  .container-x {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  /* Ocultar scrollbar en carruseles horizontales del móvil */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  /* Zona táctil mínima para POS y KDS en tablet */
+  .touch-target {
+    @apply min-h-[44px] min-w-[44px];
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .motion-safe-only {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}

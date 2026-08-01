@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200" viewBox="0 0 900 1200">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0%" stop-color="#0b0b0e"/>
+      <stop offset="60%" stop-color="#0e0e12"/>
+      <stop offset="100%" stop-color="#050506"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="50%" cy="30%" r="52%">
+      <stop offset="0%" stop-color="#f97316" stop-opacity="0.75"/>
+      <stop offset="55%" stop-color="#b31226" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="#f97316" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#b31226" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#b31226" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="veil" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#050506" stop-opacity="0"/>
+      <stop offset="35%" stop-color="#050506" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#050506" stop-opacity="0.97"/>
+    </linearGradient>
+    
+  <filter id="g">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" stitchTiles="stitch"/>
+    <feColorMatrix type="saturate" values="0"/>
+  </filter>
+  </defs>
+  <rect width="900" height="1200" fill="url(#bg)"/>
+  <polygon points="181.367267658934,0 227.367267658934,0 446.69518042355776,744 151.367267658934,744"
+      fill="url(#beam)" opacity="0.069"/><polygon points="357.59026230312884,0 403.59026230312884,0 591.4006135892123,744 327.59026230312884,744"
+      fill="url(#beam)" opacity="0.063"/><polygon points="576.0694416053593,0 622.0694416053593,0 789.4214422255754,744 546.0694416053593,744"
+      fill="url(#beam)" opacity="0.076"/><polygon points="752.7574300952256,0 798.7574300952256,0 1034.5919805113226,744 722.7574300952256,744"
+      fill="url(#beam)" opacity="0.074"/>
+  <ellipse cx="450" cy="360" rx="450" ry="312" fill="url(#halo)"/>
+  <circle cx="450" cy="360" r="150" fill="none" stroke="#f97316" stroke-width="1.2" opacity="0.30"/><circle cx="450" cy="360" r="228" fill="none" stroke="#f97316" stroke-width="1.2" opacity="0.22"/><circle cx="450" cy="360" r="306" fill="none" stroke="#f97316" stroke-width="1.2" opacity="0.14"/>
+  <circle cx="450" cy="360" r="96" fill="#050506" opacity="0.55"/>
+  <circle cx="450" cy="360" r="96" fill="none" stroke="#f97316" stroke-width="2"/>
+  <text x="450" y="378" text-anchor="middle" font-family="Georgia,serif"
+    font-size="54" font-weight="700" fill="#f4f1ec" letter-spacing="4">BZ</text>
+
+  <rect x="0" y="504" width="900" height="696" fill="url(#veil)"/>
+  <rect width="900" height="1200" filter="url(#g)" opacity="0.13"/>
+  <rect x="44" y="44" width="812" height="1112" fill="none" stroke="#f4f1ec" stroke-opacity="0.16"/>
+
+  <text x="450" y="756" text-anchor="middle" font-family="Georgia,'Times New Roman',serif"
+      font-size="120" font-weight="700" fill="#f4f1ec" letter-spacing="1">NOCHE LATINA</text>
+
+  <text x="450" y="812" text-anchor="middle"
+    font-family="Helvetica,Arial,sans-serif" font-size="26" fill="#f97316" letter-spacing="7">DJ SET EN VIVO</text>
+  <line x1="297" y1="930" x2="603" y2="930" stroke="#f4f1ec" stroke-opacity="0.3"/>
+  <text x="450" y="1002" text-anchor="middle" font-family="Helvetica,Arial,sans-serif"
+    font-size="30" fill="#f4f1ec" fill-opacity="0.85" letter-spacing="5">VIERNES 00:00</text>
+  <text x="450" y="1098" text-anchor="middle" font-family="Georgia,serif"
+    font-size="34" fill="#b31226" letter-spacing="12" font-weight="700">BARZUO</text>
+</svg>
