@@ -29,6 +29,11 @@ const GROUPS: {
       { key: 'site.city', label: 'Ciudad' },
       { key: 'site.maps.lat', label: 'Latitud', hint: 'Ej: -34.8756' },
       { key: 'site.maps.lng', label: 'Longitud', hint: 'Ej: -56.1512' },
+      {
+        key: 'site.mapbox.token',
+        label: 'Token público de Mapbox',
+        hint: 'Empieza con "pk.". Si lo dejás vacío se usa la variable MAPBOX_TOKEN del servidor.',
+      },
       { key: 'site.phone', label: 'Teléfono' },
       { key: 'site.email', label: 'Email', type: 'email' },
     ],

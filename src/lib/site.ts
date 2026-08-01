@@ -18,6 +18,9 @@ const DEFAULTS = {
   'site.hours.sunday': 'Domingos · 19:00 – 01:00',
   'site.maps.lat': '-34.8756',
   'site.maps.lng': '-56.1512',
+  /* Token público de Mapbox (pk.*). Se puede cargar desde el CMS o dejarlo
+     vacío y definir MAPBOX_TOKEN como variable de entorno. */
+  'site.mapbox.token': '',
 } as const;
 
 export type SiteSettings = Record<keyof typeof DEFAULTS, string> & Record<string, string>;
@@ -44,4 +47,29 @@ export function directionsLink(settings: SiteSettings) {
   return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
     `${settings['site.address']}, ${settings['site.city']}`,
   )}`;
+}
+
+/**
+ * Token público de Mapbox para el mapa de la web.
+ *
+ * Prioriza el valor cargado desde el panel (permite cambiarlo sin redesplegar)
+ * y cae en la variable de entorno. Devuelve null si no hay ninguno, y en ese
+ * caso la sección de ubicación muestra su tarjeta de respaldo.
+ *
+ * Debe ser un token PÚBLICO (`pk.`), restringido por dominio en el panel de
+ * Mapbox. Un token secreto (`sk.`) nunca debe llegar al navegador.
+ */
+export function getMapboxToken(settings: SiteSettings): string | null {
+  const fromSettings = settings['site.mapbox.token']?.trim();
+  const fromEnv = process.env.MAPBOX_TOKEN?.trim();
+  const token = fromSettings || fromEnv || '';
+
+  if (!token) return null;
+  if (token.startsWith('sk.')) {
+    console.error(
+      '[mapbox] se configuró un token secreto (sk.). Se ignora: usá un token público (pk.).',
+    );
+    return null;
+  }
+  return token;
 }

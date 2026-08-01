@@ -189,3 +189,145 @@
     }
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Mapa (Mapbox GL)
+
+   La hoja de estilos de mapbox-gl se carga en un chunk diferido, por lo que
+   entra al documento después de este archivo. Estos selectores llevan
+   especificidad extra (y !important en lo cromático) para que el mapa quede
+   con la paleta nocturna de BARZUO y no con el tema claro del proveedor.
+   --------------------------------------------------------------------------- */
+
+.barzuo-marker {
+  position: relative;
+  display: flex;
+  height: 2.25rem;
+  width: 2.25rem;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+}
+
+.barzuo-marker__dot {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  height: 2.25rem;
+  width: 2.25rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 2px solid #f4f1ec;
+  background: #b31226;
+  color: #f4f1ec;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.125rem;
+  font-weight: 900;
+  line-height: 1;
+  box-shadow: 0 0 20px -6px rgba(179, 18, 38, 0.9);
+}
+
+.barzuo-marker__pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: rgba(207, 42, 60, 0.6);
+  animation: barzuo-ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes barzuo-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  80%,
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .barzuo-marker__pulse {
+    animation: none;
+  }
+}
+
+/* Globo de información */
+.mapboxgl-popup .mapboxgl-popup-content {
+  border-radius: 0.75rem !important;
+  border: 1px solid #232328 !important;
+  background: #0d0d0f !important;
+  color: #f4f1ec !important;
+  padding: 0.75rem 1rem !important;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.9) !important;
+}
+
+.mapboxgl-popup-anchor-bottom .mapboxgl-popup-tip {
+  border-top-color: #0d0d0f !important;
+}
+.mapboxgl-popup-anchor-top .mapboxgl-popup-tip {
+  border-bottom-color: #0d0d0f !important;
+}
+.mapboxgl-popup-anchor-left .mapboxgl-popup-tip {
+  border-right-color: #0d0d0f !important;
+}
+.mapboxgl-popup-anchor-right .mapboxgl-popup-tip {
+  border-left-color: #0d0d0f !important;
+}
+
+/* Controles de zoom */
+.mapboxgl-ctrl.mapboxgl-ctrl-group {
+  overflow: hidden;
+  border-radius: 0.75rem !important;
+  border: 1px solid #232328 !important;
+  background: rgba(13, 13, 15, 0.92) !important;
+  box-shadow: none !important;
+}
+
+.mapboxgl-ctrl.mapboxgl-ctrl-group button {
+  background: transparent !important;
+}
+
+.mapboxgl-ctrl.mapboxgl-ctrl-group button + button {
+  border-top: 1px solid #232328 !important;
+}
+
+.mapboxgl-ctrl.mapboxgl-ctrl-group button:hover {
+  background: rgba(74, 9, 16, 0.55) !important;
+}
+
+.mapboxgl-ctrl.mapboxgl-ctrl-group button .mapboxgl-ctrl-icon {
+  filter: invert(1) opacity(0.75);
+}
+
+/* Atribución y logo del proveedor */
+.mapboxgl-ctrl-attrib.mapboxgl-compact,
+.mapboxgl-ctrl-bottom-right .mapboxgl-ctrl-attrib {
+  background: rgba(7, 7, 7, 0.8) !important;
+  border-radius: 9999px;
+}
+
+.mapboxgl-ctrl-attrib,
+.mapboxgl-ctrl-attrib a {
+  color: #7d7973 !important;
+  font-size: 11px !important;
+}
+
+.mapboxgl-ctrl-logo {
+  opacity: 0.55;
+}
+
+/* Aviso de "usá Ctrl + scroll para hacer zoom" */
+.mapboxgl-scroll-zoom-blocker,
+.mapboxgl-touch-pan-blocker {
+  background: rgba(7, 7, 7, 0.85) !important;
+  font-family: var(--font-cond), sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.875rem;
+}

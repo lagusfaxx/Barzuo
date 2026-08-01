@@ -1,9 +1,27 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { MapPin, Navigation, Phone, Mail, Clock, Instagram, Facebook, MessageCircle } from 'lucide-react';
 import { Reveal } from '@/components/motion/Reveal';
 import { SectionHeading } from './SectionHeading';
+import { MapFallback } from './MapFallback';
+
+/**
+ * Mapbox pesa ~800 kB: se carga en un chunk aparte y sólo cuando la sección de
+ * ubicación se acerca al viewport, para no penalizar la carga de la home.
+ */
+const MapboxMap = dynamic(() => import('./MapboxMap'), {
+  ssr: false,
+  loading: () => (
+    <div className="absolute inset-0 flex items-center justify-center bg-ink-soft">
+      <div className="skeleton h-full w-full rounded-none" />
+      <span className="absolute font-cond text-xs uppercase tracking-[0.24em] text-bone-dim">
+        Cargando mapa…
+      </span>
+    </div>
+  ),
+});
 
 interface LocationProps {
   address: string;
@@ -16,25 +34,35 @@ interface LocationProps {
   socials: { instagram: string; facebook: string; whatsapp: string };
   mapsLink: string;
   directionsLink: string;
+  /** Token público de Mapbox; si falta, el mapa cae en la tarjeta de ubicación */
+  mapboxToken: string | null;
 }
 
 export function LocationSection(props: LocationProps) {
-  const [mapState, setMapState] = useState<'loading' | 'ready' | 'unavailable'>('loading');
-
-  // Si el proveedor de mapas no responde, mostramos una tarjeta de ubicación
-  // propia en vez de dejar un esqueleto girando para siempre.
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setMapState((s) => (s === 'loading' ? 'unavailable' : s));
-    }, 6000);
-    return () => clearTimeout(timer);
-  }, []);
+  const mapSlotRef = useRef<HTMLDivElement>(null);
+  const [nearViewport, setNearViewport] = useState(false);
 
   const lat = Number(props.lat);
   const lng = Number(props.lng);
-  const delta = 0.004;
-  const bbox = `${lng - delta},${lat - delta / 2},${lng + delta},${lat + delta / 2}`;
-  const embedSrc = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat},${lng}`;
+  const hasCoords = Number.isFinite(lat) && Number.isFinite(lng);
+  const canRenderMap = Boolean(props.mapboxToken) && hasCoords;
+
+  useEffect(() => {
+    const node = mapSlotRef.current;
+    if (!node || nearViewport) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setNearViewport(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '400px' },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [nearViewport]);
 
   return (
     <section id="ubicacion" className="relative scroll-mt-24 py-24 sm:py-32">
@@ -47,34 +75,30 @@ export function LocationSection(props: LocationProps) {
 
         <div className="mt-14 grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
           <Reveal className="order-2 lg:order-1">
-            <div className="relative h-[380px] overflow-hidden rounded-2xl border border-ink-line sm:h-[460px]">
-              {mapState === 'loading' && (
-                <div className="absolute inset-0 z-10 flex items-center justify-center bg-ink-soft">
-                  <div className="skeleton h-full w-full rounded-none" />
-                  <span className="absolute font-cond text-xs uppercase tracking-[0.24em] text-bone-dim">
-                    Cargando mapa…
-                  </span>
-                </div>
+            <div
+              ref={mapSlotRef}
+              className="relative h-[380px] overflow-hidden rounded-2xl border border-ink-line sm:h-[460px]"
+            >
+              {canRenderMap && nearViewport ? (
+                <MapboxMap
+                  token={props.mapboxToken!}
+                  lat={lat}
+                  lng={lng}
+                  address={props.address}
+                  city={props.city}
+                  mapsLink={props.mapsLink}
+                />
+              ) : (
+                // Sin token configurado mostramos directamente la tarjeta, sin
+                // descargar la librería del mapa.
+                <MapFallback
+                  address={props.address}
+                  city={props.city}
+                  mapsLink={props.mapsLink}
+                />
               )}
 
-              {mapState === 'unavailable' && (
-                <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-gradient-to-br from-ink-raised via-ink-soft to-blood-900/30 px-8 text-center">
-                  <MapPin className="h-9 w-9 text-blood-500" aria-hidden />
-                  <p className="font-display text-2xl text-bone">{props.address}</p>
-                  <p className="text-sm text-bone-muted">{props.city}</p>
-                  <a
-                    href={props.mapsLink}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    className="btn-ghost mt-2"
-                  >
-                    Ver en el mapa
-                  </a>
-                </div>
-              )}
-
-              {/* Si el mapa no carga (sin conexión al proveedor), este enlace
-                  garantiza que el usuario igual pueda llegar. */}
+              {/* Salida garantizada: aunque el mapa no cargue, se puede llegar. */}
               <a
                 href={props.mapsLink}
                 target="_blank"

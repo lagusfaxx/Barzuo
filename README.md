@@ -13,7 +13,7 @@ base de datos.
 
 **Web pública**
 Home con hero, próximos eventos, presentación del bar, carta destacada,
-galería con lightbox, ubicación con mapa y footer. Cartelera con calendario
+galería con lightbox, ubicación con mapa de Mapbox y footer. Cartelera con calendario
 mensual navegable y detalle por evento. Carta completa con buscador y
 navegación por categorías. Todo el contenido sale de la base de datos.
 
@@ -48,6 +48,7 @@ refrescar. Las salas están segmentadas por rol.
 | Servidor | Node 22 con servidor custom (Next + Socket.IO en un proceso) |
 | Base de datos | PostgreSQL 16 + Prisma ORM |
 | Estilos | Tailwind CSS, tipografías autoalojadas |
+| Mapa | Mapbox GL JS (estilo oscuro), cargado bajo demanda |
 | Animación | Framer Motion |
 | Datos en cliente | SWR + revalidación por eventos de socket |
 | Validación | Zod (cliente y servidor) |
@@ -62,7 +63,7 @@ Requisitos: Node 22+ y PostgreSQL 16 (o Docker).
 
 ```bash
 npm install
-cp .env.example .env          # completá DATABASE_URL y AUTH_SECRET
+cp .env.example .env          # completá DATABASE_URL, AUTH_SECRET y MAPBOX_TOKEN
 npx prisma migrate deploy     # crea el esquema
 npm run db:seed               # datos de demostración
 npm run dev                   # http://localhost:3000
@@ -177,6 +178,8 @@ Decisiones relevantes:
   servidor y ruta saneada al servir.
 - Sin secretos en el código: todo por variables de entorno, y la aplicación se
   niega a arrancar si `AUTH_SECRET` falta o es débil.
+- El token de Mapbox se resuelve en el servidor; si se configura uno secreto
+  (`sk.`) se descarta y se registra el error en lugar de exponerlo.
 
 ---
 

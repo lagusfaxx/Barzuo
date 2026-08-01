@@ -39,6 +39,9 @@ services:
       AUTH_SECRET: ${AUTH_SECRET:?definí AUTH_SECRET (openssl rand -base64 48)}
       NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
       UPLOAD_DIR: /app/data/uploads
+      # Token público de Mapbox (pk.*). Opcional: sin él la sección de
+      # ubicación muestra su tarjeta de respaldo.
+      MAPBOX_TOKEN: ${MAPBOX_TOKEN:-}
       PORT: 3000
       # Datos iniciales: dejar en "true" sólo en el primer despliegue.
       RUN_SEED: ${RUN_SEED:-false}

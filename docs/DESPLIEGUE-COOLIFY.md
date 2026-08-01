@@ -69,12 +69,38 @@ En la aplicación → pestaña **Environment Variables**:
 | `SEED_ADMIN_EMAIL` | Email del administrador inicial | Con `RUN_SEED` |
 | `SEED_ADMIN_PASSWORD` | Contraseña del administrador inicial | Con `RUN_SEED` |
 | `SEED_DEMO_DATA` | `true` carga carta/eventos/mesas de ejemplo; `false` arranca limpio | No |
+| `MAPBOX_TOKEN` | Token **público** de Mapbox (`pk.…`) para el mapa de la web | No |
 
 > `AUTH_SECRET` firma las sesiones. Si cambia, todas las sesiones abiertas se
 > invalidan. Nunca lo pongas en el repositorio.
 
 > `NEXT_PUBLIC_SITE_URL` se usa en metadatos y Open Graph, y se compila dentro
 > del bundle: si lo cambiás, hay que reconstruir la aplicación.
+
+### Mapa (Mapbox)
+
+El mapa de la sección "Dónde estamos" usa Mapbox GL con el estilo oscuro
+`dark-v11`. Para activarlo:
+
+1. Creá una cuenta gratuita en [mapbox.com](https://account.mapbox.com) y copiá
+   tu **token público** (empieza con `pk.`).
+2. En el panel de Mapbox, restringilo a tu dominio (*URL restrictions*): al ser
+   público viaja al navegador, y la restricción evita que lo usen desde otro
+   sitio.
+3. Cargalo de una de estas dos formas:
+   - como variable `MAPBOX_TOKEN` en Coolify, o
+   - desde el propio panel de BARZUO, en **Configuración → Token público de
+     Mapbox** (no requiere redesplegar; tiene prioridad sobre la variable).
+
+El token se lee **en el servidor** y se envía a la página como dato, no se
+compila dentro del bundle: cambiarlo no obliga a reconstruir la imagen.
+
+> Nunca uses un token secreto (`sk.`). La aplicación los detecta, los ignora y
+> deja constancia en los logs.
+
+Sin token el sitio funciona igual: la sección muestra una tarjeta con la
+dirección y el botón "Cómo llegar", y ni siquiera descarga la librería del
+mapa.
 
 ---
 

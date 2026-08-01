@@ -24,6 +24,7 @@
     "framer-motion": "^12.23.12",
     "jose": "6.0.10",
     "lucide-react": "0.471.0",
+    "mapbox-gl": "^3.9.3",
     "next": "15.3.1",
     "prisma": "6.7.0",
     "react": "19.1.0",
@@ -37,6 +38,7 @@
   },
   "devDependencies": {
     "@types/bcryptjs": "2.4.6",
+    "@types/mapbox-gl": "^3.4.1",
     "@types/node": "22.13.5",
     "@types/react": "19.0.10",
     "@types/react-dom": "19.0.4",

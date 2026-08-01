@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { ArrowRight, Sparkles, Music4, GlassWater, Users } from 'lucide-react';
 import { prisma } from '@/lib/db';
-import { getSiteSettings, mapsLink, directionsLink } from '@/lib/site';
+import { getSiteSettings, mapsLink, directionsLink, getMapboxToken } from '@/lib/site';
 import { Hero } from '@/components/public/Hero';
 import { SectionHeading } from '@/components/public/SectionHeading';
 import { EventCard } from '@/components/public/EventCard';
@@ -283,6 +283,7 @@ export default async function HomePage() {
         }}
         mapsLink={mapsLink(settings)}
         directionsLink={directionsLink(settings)}
+        mapboxToken={getMapboxToken(settings)}
       />
     </>
   );
