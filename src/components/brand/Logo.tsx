@@ -20,7 +20,7 @@ export function Logo({ className, variant = 'full', title = 'BARZUO Restobar' }:
       viewBox={`0 0 520 ${height}`}
       role="img"
       aria-label={title}
-      className={cn('block h-auto w-auto', className)}
+      className={cn('block h-auto max-w-full', className)}
     >
       <title>{title}</title>
       <g fontFamily="var(--font-display), Georgia, serif" fontWeight={900}>
@@ -75,7 +75,7 @@ export function Logo({ className, variant = 'full', title = 'BARZUO Restobar' }:
 /** Isotipo compacto para avatares, favicon y cabeceras internas del POS/KDS. */
 export function LogoMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 64 64" role="img" aria-label="BARZUO" className={cn('block', className)}>
+    <svg viewBox="0 0 64 64" role="img" aria-label="BARZUO" className={cn('block max-w-full', className)}>
       <title>BARZUO</title>
       <rect width="64" height="64" rx="14" fill="#0a0a0c" />
       <rect x="1" y="1" width="62" height="62" rx="13" fill="none" stroke="#b31226" strokeWidth="1.5" />

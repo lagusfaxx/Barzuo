@@ -42,12 +42,12 @@
   <rect width="900" height="1200" filter="url(#g)" opacity="0.13"/>
   <rect x="44" y="44" width="812" height="1112" fill="none" stroke="#f4f1ec" stroke-opacity="0.16"/>
 
-  <text x="450" y="696" text-anchor="middle" font-family="Georgia,'Times New Roman',serif"
-      font-size="120" font-weight="700" fill="#f4f1ec" letter-spacing="1">ZONA DE</text>
-  <text x="450" y="818.4" text-anchor="middle" font-family="Georgia,'Times New Roman',serif"
-      font-size="120" font-weight="700" fill="#f4f1ec" letter-spacing="1">PROMESAS</text>
+  <text x="450" y="704" text-anchor="middle" font-family="Georgia,'Times New Roman',serif"
+      font-size="104" font-weight="700" fill="#f4f1ec" letter-spacing="1">ZONA DE</text>
+  <text x="450" y="810.08" text-anchor="middle" font-family="Georgia,'Times New Roman',serif"
+      font-size="104" font-weight="700" fill="#f4f1ec" letter-spacing="1">PROMESAS</text>
 
-  <text x="450" y="874.4" text-anchor="middle"
+  <text x="450" y="866.08" text-anchor="middle"
     font-family="Helvetica,Arial,sans-serif" font-size="26" fill="#b31226" letter-spacing="7">TRIBUTO A SODA STEREO</text>
   <line x1="297" y1="930" x2="603" y2="930" stroke="#f4f1ec" stroke-opacity="0.3"/>
   <text x="450" y="1002" text-anchor="middle" font-family="Helvetica,Arial,sans-serif"

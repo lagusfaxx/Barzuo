@@ -72,7 +72,13 @@ export function MenuBrowser({ categories }: { categories: MenuCategoryView[] }) 
     <>
       <div className="sticky top-[68px] z-30 border-b border-ink-line bg-ink/90 backdrop-blur-xl">
         <div className="container-x flex flex-col gap-3 py-4 lg:flex-row lg:items-center">
-          <nav aria-label="Categorías de la carta" className="no-scrollbar -mx-1 flex-1 overflow-x-auto">
+          <nav
+            aria-label="Categorías de la carta"
+            /* Degradado al borde derecho: indica que la lista sigue al costado */
+            className="no-scrollbar -mx-1 min-w-0 flex-1 overflow-x-auto
+              [mask-image:linear-gradient(to_right,black_calc(100%-2.5rem),transparent)]
+              lg:[mask-image:none]"
+          >
             <ul className="flex gap-2 px-1">
               {categories.map((c) => (
                 <li key={c.id}>
@@ -95,7 +101,7 @@ export function MenuBrowser({ categories }: { categories: MenuCategoryView[] }) 
             </ul>
           </nav>
 
-          <div className="relative lg:w-72">
+          <div className="relative lg:w-72 lg:shrink-0">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-bone-dim" />
             <input
               type="search"

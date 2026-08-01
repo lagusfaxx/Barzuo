@@ -41,7 +41,7 @@ export function Hero({ tagline, address, nextEvents }: HeroProps) {
           transition={{ duration: reduced ? 0.3 : 1, ease }}
           className="mx-auto max-w-2xl"
         >
-          <Logo className="mx-auto h-40 sm:h-52 lg:h-60" />
+          <Logo className="mx-auto w-[min(86vw,26rem)] lg:w-[32rem]" />
         </motion.div>
 
         <motion.p

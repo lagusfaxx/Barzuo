@@ -58,7 +58,7 @@ export function SiteNav({ instagram, facebook }: { instagram: string; facebook: 
             />
           </Link>
 
-          <ul className="hidden items-center gap-8 lg:flex">
+          <ul className="hidden items-center gap-6 lg:flex xl:gap-8">
             {LINKS.map((link) => {
               const active = link.href === pathname;
               return (
@@ -66,7 +66,7 @@ export function SiteNav({ instagram, facebook }: { instagram: string; facebook: 
                   <Link
                     href={link.href}
                     className={cn(
-                      'link-underline font-cond text-sm uppercase tracking-[0.2em] transition-colors',
+                      'link-underline whitespace-nowrap font-cond text-sm uppercase tracking-[0.2em] transition-colors',
                       active ? 'text-bone' : 'text-bone-muted hover:text-bone',
                     )}
                   >
@@ -96,7 +96,7 @@ export function SiteNav({ instagram, facebook }: { instagram: string; facebook: 
             >
               <Facebook className="h-4 w-4" />
             </a>
-            <Link href="/eventos" className="btn-primary text-xs">
+            <Link href="/eventos" className="btn-primary whitespace-nowrap text-xs">
               Ver cartelera
             </Link>
           </div>

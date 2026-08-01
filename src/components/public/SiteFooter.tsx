@@ -15,7 +15,7 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
 
       <div className="container-x relative grid gap-12 py-16 md:grid-cols-[1.2fr_1fr_1fr] md:py-20">
         <div>
-          <Logo className="h-24" />
+          <Logo className="w-full max-w-[16rem]" />
           <p className="mt-6 max-w-sm text-sm leading-relaxed text-bone-muted">
             {settings['site.tagline']}. Cocina de bar, coctelería de autor y un escenario que se
             enciende todas las semanas.

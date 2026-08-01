@@ -103,7 +103,7 @@ export default async function EventDetailPage({ params }: Props) {
             <div aria-hidden className="absolute inset-0 bg-grain opacity-[0.06] mix-blend-overlay" />
           </div>
 
-          <div className="container-x relative grid items-center gap-12 pb-20 lg:grid-cols-[0.85fr_1fr]">
+          <div className="container-x relative grid items-center gap-12 pb-20 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)]">
             <Reveal className="order-2 lg:order-1">
               <Link
                 href="/eventos"
@@ -196,7 +196,7 @@ export default async function EventDetailPage({ params }: Props) {
 
         {/* Descripción e info adicional */}
         <section className="border-t border-ink-line py-20">
-          <div className="container-x grid gap-12 lg:grid-cols-[1.5fr_1fr]">
+          <div className="container-x grid gap-12 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
             <Reveal>
               <h2 className="eyebrow">Sobre el show</h2>
               <div className="mt-6 space-y-5 text-base leading-relaxed text-bone-muted">

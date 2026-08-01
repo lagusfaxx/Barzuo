@@ -73,7 +73,7 @@ export function EventCalendar({ events }: { events: CalendarEvent[] }) {
   );
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr]">
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
       <div className="surface p-5 sm:p-7">
         <header className="flex items-center justify-between gap-4">
           <div>

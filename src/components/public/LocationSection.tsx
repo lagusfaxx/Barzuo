@@ -45,7 +45,7 @@ export function LocationSection(props: LocationProps) {
           description="A pasos de Av. Italia, con estacionamiento en la zona y transporte público a una cuadra."
         />
 
-        <div className="mt-14 grid gap-8 lg:grid-cols-[1.15fr_1fr]">
+        <div className="mt-14 grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
           <Reveal className="order-2 lg:order-1">
             <div className="relative h-[380px] overflow-hidden rounded-2xl border border-ink-line sm:h-[460px]">
               {mapState === 'loading' && (

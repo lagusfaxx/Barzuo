@@ -22,12 +22,14 @@ function poster({ title, sub, date, accent, accent2, seed }) {
   const h = 1200;
   const rand = mulberry(seed);
 
-  // El cuerpo tipográfico se ajusta al largo del título para que nunca se corte.
-  const titleSize = Math.min(120, Math.floor((w - 140) / (title.length * 0.52)));
+  // El cuerpo se ajusta al largo del título para que nunca toque el marco.
+  // 0.66 aproxima el ancho medio de una versal en serif bold.
+  const AVG_GLYPH = 0.66;
+  const maxWidth = w - 200;
   const words = title.split(' ');
   const lines = words.length > 2 ? [words.slice(0, -1).join(' '), words.at(-1)] : [title];
-  const lineSize = Math.min(120, Math.floor((w - 140) / (Math.max(...lines.map((l) => l.length)) * 0.52)));
-  const size = lines.length > 1 ? lineSize : titleSize;
+  const longest = Math.max(...lines.map((l) => l.length));
+  const size = Math.min(104, Math.floor(maxWidth / (longest * AVG_GLYPH)));
 
   const beams = Array.from({ length: 4 }, (_, i) => {
     const x = 150 + i * 200 + rand() * 40;

@@ -1,0 +1,67 @@
+# Stack completo de BARZUO (aplicación + PostgreSQL).
+#
+# Sirve tanto para desarrollo local con Docker como para desplegar en Coolify
+# usando el tipo de recurso "Docker Compose".
+#
+#   docker compose up -d --build
+#
+# Antes de levantarlo, copiá .env.example a .env y completá los valores.
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-barzuo}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?definí POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-barzuo}
+    volumes:
+      # Volumen persistente: los datos sobreviven a cada despliegue.
+      - barzuo-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-barzuo} -d ${POSTGRES_DB:-barzuo}']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - barzuo
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-barzuo}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-barzuo}?schema=public
+      AUTH_SECRET: ${AUTH_SECRET:?definí AUTH_SECRET (openssl rand -base64 48)}
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+      UPLOAD_DIR: /app/data/uploads
+      PORT: 3000
+      # Datos iniciales: dejar en "true" sólo en el primer despliegue.
+      RUN_SEED: ${RUN_SEED:-false}
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-admin@barzuo.uy}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
+    volumes:
+      # Imágenes subidas desde el CMS (afiches, fotos de productos, galería).
+      - barzuo-uploads:/app/data/uploads
+    ports:
+      - '${APP_PORT:-3000}:3000'
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', 'http://127.0.0.1:3000/api/health']
+      interval: 30s
+      timeout: 5s
+      start_period: 180s
+      retries: 3
+    networks:
+      - barzuo
+
+volumes:
+  barzuo-db:
+  barzuo-uploads:
+
+networks:
+  barzuo:
