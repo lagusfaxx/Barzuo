@@ -42,11 +42,11 @@ export function Logo({ className, variant = 'full', title = 'BARZUO Restobar' }:
 
       {variant === 'full' && (
         <g>
-          <line x1="40" y1="94" x2="150" y2="94" stroke="#f4f1ec" strokeWidth="3" />
-          <line x1="370" y1="94" x2="480" y2="94" stroke="#f4f1ec" strokeWidth="3" />
+          <line x1="34" y1="88" x2="126" y2="88" stroke="#f4f1ec" strokeWidth="3" />
+          <line x1="394" y1="88" x2="486" y2="88" stroke="#f4f1ec" strokeWidth="3" />
           <text
             x="260"
-            y="102"
+            y="98"
             textAnchor="middle"
             fontFamily="var(--font-cond), Arial Narrow, sans-serif"
             fontSize="30"
