@@ -21,6 +21,8 @@ const DEFAULTS = {
   /* Token público de Mapbox (pk.*). Se puede cargar desde el CMS o dejarlo
      vacío y definir MAPBOX_TOKEN como variable de entorno. */
   'site.mapbox.token': '',
+  /* Banner de portada. Se puede reemplazar desde el panel sin tocar código. */
+  'site.hero.image': '/demo/hero.svg',
 } as const;
 
 export type SiteSettings = Record<keyof typeof DEFAULTS, string> & Record<string, string>;

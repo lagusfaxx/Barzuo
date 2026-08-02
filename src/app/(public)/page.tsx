@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight, Sparkles, Music4, GlassWater, Users } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { prisma } from '@/lib/db';
 import { getSiteSettings, mapsLink, directionsLink, getMapboxToken } from '@/lib/site';
 import { Hero } from '@/components/public/Hero';
@@ -38,7 +38,7 @@ async function getHomeData() {
     prisma.menuCategory.findMany({
       where: { active: true },
       orderBy: { position: 'asc' },
-      select: { id: true, name: true, icon: true, slug: true, _count: { select: { products: true } } },
+      select: { id: true, name: true, slug: true },
     }),
     getSiteSettings(),
   ]);
@@ -48,34 +48,33 @@ async function getHomeData() {
 
 export default async function HomePage() {
   const { events, featuredProducts, gallery, categories, settings } = await getHomeData();
-
-  const highlights = [
-    { Icon: Music4, title: 'Tributos y bandas', text: 'Shows en vivo todas las semanas, con sonido e iluminación propios.' },
-    { Icon: GlassWater, title: 'Coctelería de autor', text: 'Clásicos bien ejecutados y creaciones de la casa en la barra.' },
-    { Icon: Users, title: 'Para compartir', text: 'Tablas, picadas y cocina de bar pensada para la mesa entera.' },
-    { Icon: Sparkles, title: 'Eventos privados', text: 'Cumpleaños, after office y despedidas con la sala reservada.' },
-  ];
+  const next = events[0];
 
   return (
     <>
       <Hero
         tagline={settings['site.tagline']}
         address={settings['site.address']}
-        nextEvents={events.slice(0, 5).map((e) => ({
-          id: e.id,
-          slug: e.slug,
-          title: e.title,
-          startsAt: e.startsAt.toISOString(),
-        }))}
+        heroImage={settings['site.hero.image'] || '/demo/hero.svg'}
+        nextEvent={
+          next
+            ? {
+                slug: next.slug,
+                title: next.title,
+                subtitle: next.subtitle,
+                startsAt: next.startsAt.toISOString(),
+                imageUrl: next.imageUrl,
+              }
+            : null
+        }
       />
 
-      {/* --- Próximos eventos ------------------------------------------------ */}
-      <section id="proximos" className="scroll-mt-24 py-24 sm:py-32">
+      {/* --- Cartelera ------------------------------------------------------- */}
+      <section id="cartelera" className="scroll-mt-24 py-24 sm:py-28">
         <div className="container-x">
           <SectionHeading
             eyebrow="Cartelera"
-            title="Lo que viene en BARZUO"
-            description="Tributos, bandas invitadas, karaoke y DJ sets. La agenda se actualiza todas las semanas."
+            title="Lo que viene"
             action={
               <Link href="/eventos" className="btn-ghost">
                 Calendario completo <ArrowRight className="h-4 w-4" />
@@ -85,9 +84,9 @@ export default async function HomePage() {
 
           {events.length === 0 ? (
             <EmptyState
-              className="mt-14"
-              title="Todavía no hay fechas confirmadas"
-              description="Estamos cerrando la próxima tanda de shows. Seguinos en redes para enterarte primero."
+              className="mt-12"
+              title="Estamos cerrando las próximas fechas"
+              description="Seguinos en Instagram: ahí se anuncian primero."
               action={
                 <a
                   href={settings['site.instagram']}
@@ -100,10 +99,12 @@ export default async function HomePage() {
               }
             />
           ) : (
-            <RevealGroup className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <RevealGroup className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {events.map((event, i) => (
                 <RevealItem key={event.id}>
-                  <EventCard event={event} priority={i < 3} />
+                  {/* Leve inclinación alternada: la cartelera se lee como una
+                      pared de afiches, no como una grilla perfecta. */}
+                  <EventCard event={event} priority={i < 3} tilt={i % 3 === 1 ? 'right' : 'left'} />
                 </RevealItem>
               ))}
             </RevealGroup>
@@ -112,127 +113,127 @@ export default async function HomePage() {
       </section>
 
       {/* --- El bar ---------------------------------------------------------- */}
-      <section id="nosotros" className="relative scroll-mt-24 overflow-hidden py-24 sm:py-32">
+      <section
+        id="nosotros"
+        className="relative scroll-mt-24 overflow-hidden border-y border-ink-line py-24 sm:py-28"
+      >
         <div
           aria-hidden
-          className="pointer-events-none absolute -left-40 top-1/4 h-96 w-96 rounded-full bg-blood-900/25 blur-[130px]"
+          className="pointer-events-none absolute -left-40 top-1/4 h-96 w-96 rounded-full bg-blood-900/20 blur-[130px]"
         />
-        <div className="container-x relative grid items-center gap-14 lg:grid-cols-2">
+        <div className="container-x relative grid items-start gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <Reveal>
-            <div className="relative">
-              <div className="overflow-hidden rounded-2xl border border-ink-line">
-                <img
-                  src="/demo/about.svg"
-                  alt="El ambiente de BARZUO durante un show"
-                  loading="lazy"
-                  className="aspect-[4/3] w-full object-cover"
-                />
-              </div>
-              <div className="surface-raised absolute -bottom-8 -right-4 hidden w-52 p-5 text-center sm:block">
-                <p className="font-display text-4xl text-blood-500">2024</p>
-                <p className="eyebrow mt-1 text-bone-muted">Est. en Montevideo</p>
-              </div>
+            <p className="eyebrow flex items-center gap-3">
+              <span className="h-px w-8 bg-blood-600" aria-hidden /> El bar
+            </p>
+            <h2 className="display-md mt-4 max-w-md text-balance">
+              Un restobar con escenario propio
+            </h2>
+            <p className="mt-6 max-w-lg text-base leading-relaxed text-bone-muted">
+              {settings['site.about']}
+            </p>
+
+            <dl className="mt-10 grid max-w-lg grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
+              {[
+                { t: 'Dirección', d: settings['site.address'] },
+                { t: 'Reservas', d: 'Por WhatsApp hasta agotar mesas' },
+                { t: 'Cocina', d: 'Abierta durante todo el show' },
+                { t: 'Escenario', d: 'Sonido e iluminación propios' },
+              ].map(({ t, d }) => (
+                <div key={t} className="border-t border-ink-line pt-3">
+                  <dt className="font-cond text-[11px] uppercase tracking-[0.18em] text-blood-400">
+                    {t}
+                  </dt>
+                  <dd className="mt-1.5 text-sm leading-relaxed text-bone-muted">{d}</dd>
+                </div>
+              ))}
+            </dl>
+
+            <div className="mt-10 flex flex-wrap gap-3">
+              <a
+                href={settings['site.whatsapp']}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="btn-primary"
+              >
+                Reservar una mesa
+              </a>
+              <Link href="/menu" className="btn-quiet">
+                Ver la carta
+              </Link>
             </div>
           </Reveal>
 
           <Reveal delay={0.12}>
-            <p className="eyebrow flex items-center gap-3">
-              <span className="h-px w-8 bg-blood-600" aria-hidden /> El bar
-            </p>
-            <h2 className="display-md mt-4 text-balance">
-              Un restobar con <span className="text-blood-500">escenario propio</span>
-            </h2>
-            <p className="mt-6 text-base leading-relaxed text-bone-muted">
-              {settings['site.about']}
-            </p>
-
-            <div className="mt-10 grid gap-4 sm:grid-cols-2">
-              {highlights.map(({ Icon, title, text }) => (
-                <div
-                  key={title}
-                  className="group rounded-xl border border-ink-line p-5 transition-colors hover:border-blood-700/60 hover:bg-blood-900/10"
-                >
-                  <Icon className="h-5 w-5 text-blood-500 transition-transform duration-300 group-hover:scale-110" />
-                  <h3 className="mt-3 font-cond text-sm uppercase tracking-[0.16em] text-bone">
-                    {title}
-                  </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-bone-muted">{text}</p>
-                </div>
-              ))}
+            <div className="relative">
+              <div className="overflow-hidden rounded-2xl border border-ink-line">
+                <img
+                  src="/demo/about.svg"
+                  alt="El salón de BARZUO durante un show"
+                  loading="lazy"
+                  className="aspect-[4/5] w-full object-cover"
+                />
+              </div>
+              <p className="absolute -bottom-4 left-6 right-6 rounded-xl border border-ink-line bg-ink/95 px-5 py-3 text-center font-cond text-xs uppercase tracking-[0.2em] text-bone-muted backdrop-blur sm:left-auto sm:right-6 sm:w-auto">
+                Est. 2024 · Montevideo
+              </p>
             </div>
           </Reveal>
         </div>
       </section>
 
-      {/* --- Carta destacada ------------------------------------------------- */}
-      <section id="carta" className="scroll-mt-24 border-y border-ink-line bg-ink-soft/60 py-24 sm:py-32">
+      {/* --- Carta ----------------------------------------------------------- */}
+      <section id="carta" className="scroll-mt-24 py-24 sm:py-28">
         <div className="container-x">
           <SectionHeading
             eyebrow="La carta"
-            title="Para acompañar la noche"
-            description="Cocina de bar sin vueltas y una barra que trabaja en serio. Estos son los favoritos de la casa."
+            title="De la cocina y la barra"
             action={
               <Link href="/menu" className="btn-ghost">
-                Ver carta completa <ArrowRight className="h-4 w-4" />
+                Carta completa <ArrowRight className="h-4 w-4" />
               </Link>
             }
           />
 
           {categories.length > 0 && (
-            <Reveal className="mt-10 flex flex-wrap gap-2.5">
+            <Reveal className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-y border-ink-line py-4">
               {categories.map((c) => (
                 <Link
                   key={c.id}
                   href={`/menu#${c.slug}`}
-                  className="rounded-full border border-ink-line px-4 py-2 font-cond text-xs uppercase tracking-[0.16em] text-bone-muted transition-all hover:border-blood-600 hover:bg-blood-900/20 hover:text-bone"
+                  className="font-cond text-xs uppercase tracking-[0.2em] text-bone-muted transition-colors hover:text-blood-400"
                 >
-                  {c.icon && <span className="mr-1.5">{c.icon}</span>}
                   {c.name}
-                  <span className="ml-1.5 text-bone-dim">{c._count.products}</span>
                 </Link>
               ))}
             </Reveal>
           )}
 
           {featuredProducts.length === 0 ? (
-            <EmptyState
-              className="mt-12"
-              title="La carta se está actualizando"
-              description="Volvé en un rato o consultanos por WhatsApp."
-            />
+            <EmptyState className="mt-12" title="Estamos actualizando la carta" />
           ) : (
-            <RevealGroup className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            /* Lista tipo carta impresa, con línea de puntos hasta el precio */
+            <RevealGroup className="mt-10 grid gap-x-14 gap-y-1 md:grid-cols-2">
               {featuredProducts.map((product) => (
                 <RevealItem key={product.id}>
-                  <article className="group flex h-full gap-4 rounded-2xl border border-ink-line bg-ink p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-blood-700/60">
-                    <div className="h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-ink-line bg-ink-raised">
-                      {product.imageUrl ? (
-                        <img
-                          src={product.imageUrl}
-                          alt={product.name}
-                          loading="lazy"
-                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
-                        />
-                      ) : (
-                        <div className="flex h-full w-full items-center justify-center text-2xl text-bone-dim">
-                          ◆
-                        </div>
-                      )}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="eyebrow text-bone-dim">{product.category.name}</p>
-                      <h3 className="mt-1 font-display text-lg leading-tight text-bone">
+                  <article className="group flex items-baseline gap-3 border-b border-ink-line/60 py-4">
+                    <div className="min-w-0">
+                      <h3 className="font-display text-lg leading-tight text-bone transition-colors group-hover:text-blood-300">
                         {product.name}
                       </h3>
                       {product.description && (
-                        <p className="mt-1.5 line-clamp-2 text-sm text-bone-muted">
+                        <p className="mt-1 text-sm leading-relaxed text-bone-muted">
                           {product.description}
                         </p>
                       )}
-                      <p className="mt-2 font-cond text-base text-blood-400">
-                        {formatMoney(product.price)}
-                      </p>
                     </div>
+                    <span
+                      aria-hidden
+                      className="mx-1 min-w-6 flex-1 translate-y-[-3px] border-b border-dotted border-ink-line"
+                    />
+                    <span className="shrink-0 font-cond text-base text-blood-400">
+                      {formatMoney(product.price)}
+                    </span>
                   </article>
                 </RevealItem>
               ))}
@@ -242,26 +243,16 @@ export default async function HomePage() {
       </section>
 
       {/* --- Galería --------------------------------------------------------- */}
-      <section id="galeria" className="scroll-mt-24 py-24 sm:py-32">
-        <div className="container-x">
-          <SectionHeading
-            eyebrow="Galería"
-            title="Así se vive BARZUO"
-            description="Noches de escenario lleno, barra trabajando y público cantando de principio a fin."
-            align="center"
-          />
-          <div className="mt-14">
-            {gallery.length > 0 ? (
+      {gallery.length > 0 && (
+        <section id="galeria" className="scroll-mt-24 border-t border-ink-line py-24 sm:py-28">
+          <div className="container-x">
+            <SectionHeading eyebrow="Fotos" title="Noches en BARZUO" />
+            <div className="mt-12">
               <Gallery images={gallery} />
-            ) : (
-              <EmptyState
-                title="Todavía no cargamos fotos"
-                description="Muy pronto vas a poder ver acá las mejores noches del bar."
-              />
-            )}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* --- Ubicación ------------------------------------------------------- */}
       <LocationSection

@@ -19,7 +19,7 @@ import {
 import { Modal, ConfirmDialog } from '@/components/ui/Modal';
 import { useToast } from '@/components/ui/Toast';
 import { api, ApiClientError, fetcher } from '@/lib/client';
-import { ROLE_LABELS } from '@/lib/rbac';
+import { ROLE_LABELS, ROLE_HINTS } from '@/lib/rbac';
 import { cn, formatDateTime } from '@/lib/utils';
 
 interface UserRow {
@@ -32,23 +32,12 @@ interface UserRow {
   createdAt: string;
 }
 
-const ROLE_TONES: Record<Role, 'red' | 'gold' | 'blue' | 'amber' | 'violet'> = {
+const ROLE_TONES: Record<Role, 'red' | 'blue'> = {
   ADMIN: 'red',
-  MANAGER: 'gold',
-  WAITER: 'blue',
-  KITCHEN: 'amber',
-  BAR: 'violet',
+  EDITOR: 'blue',
 };
 
-const ROLE_HINTS: Record<Role, string> = {
-  ADMIN: 'Acceso total, incluida la gestión de usuarios.',
-  MANAGER: 'Panel, contenidos y operación, sin gestión de usuarios.',
-  WAITER: 'Sólo el POS del salón.',
-  KITCHEN: 'Sólo las comandas de cocina.',
-  BAR: 'Sólo las comandas de barra.',
-};
-
-const emptyForm = { name: '', email: '', password: '', role: 'WAITER' as Role, active: true };
+const emptyForm = { name: '', email: '', password: '', role: 'EDITOR' as Role, active: true };
 
 export function UsersManager({ currentUserId }: { currentUserId: string }) {
   const toast = useToast();
@@ -136,10 +125,9 @@ export function UsersManager({ currentUserId }: { currentUserId: string }) {
     if (!toDelete) return;
     setDeleting(true);
     try {
-      const res = await api.del<{ blocked: boolean; message?: string }>(`/api/users/${toDelete.id}`);
+      await api.del(`/api/users/${toDelete.id}`);
       await mutate();
-      if (res.blocked) toast.info('Usuario bloqueado', res.message);
-      else toast.success('Usuario eliminado');
+      toast.success('Usuario eliminado');
       setToDelete(null);
     } catch (err) {
       toast.error('No se pudo eliminar', err instanceof ApiClientError ? err.message : undefined);
@@ -311,7 +299,7 @@ export function UsersManager({ currentUserId }: { currentUserId: string }) {
       <ConfirmDialog
         open={Boolean(toDelete)}
         title="Eliminar usuario"
-        message={`¿Eliminar a ${toDelete?.name}? Si atendió cuentas, se bloqueará en lugar de borrarse para conservar la trazabilidad.`}
+        message={`¿Eliminar a ${toDelete?.name}? Se cierran sus sesiones y pierde el acceso al panel. Si preferís conservar la cuenta, bloqueala en vez de borrarla.`}
         confirmLabel="Eliminar"
         destructive
         loading={deleting}

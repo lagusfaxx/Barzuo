@@ -4,7 +4,6 @@ import { prisma } from '@/lib/db';
 import { handler, parseBody, parseQuery, requireUser } from '@/lib/api';
 import { menuProductSchema } from '@/lib/validators';
 import { uniqueSlug } from '@/lib/slug';
-import { emitTo, ROOMS } from '@/lib/realtime';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,7 +26,7 @@ export async function GET(req: Request) {
     const products = await prisma.menuProduct.findMany({
       where,
       orderBy: [{ category: { position: 'asc' } }, { position: 'asc' }, { name: 'asc' }],
-      include: { category: { select: { id: true, name: true, station: true } } },
+      include: { category: { select: { id: true, name: true } } },
     });
     return { products };
   });
@@ -46,13 +45,12 @@ export async function POST(req: Request) {
 
     const product = await prisma.menuProduct.create({
       data: { ...data, slug, position: data.position || (last ? last.position + 1 : 0) },
-      include: { category: { select: { id: true, name: true, station: true } } },
+      include: { category: { select: { id: true, name: true } } },
     });
 
     await prisma.auditLog.create({
       data: { userId: user.id, action: 'create', entity: 'MenuProduct', entityId: product.id },
     });
-    emitTo([ROOMS.admin, ROOMS.pos], 'menu:changed', { reason: 'product-created' });
     return { product };
   });
 }

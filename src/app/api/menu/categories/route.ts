@@ -2,7 +2,6 @@ import { prisma } from '@/lib/db';
 import { handler, parseBody, requireUser } from '@/lib/api';
 import { menuCategorySchema } from '@/lib/validators';
 import { uniqueSlug } from '@/lib/slug';
-import { emitTo, ROOMS } from '@/lib/realtime';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,7 +30,6 @@ export async function POST(req: Request) {
     await prisma.auditLog.create({
       data: { userId: user.id, action: 'create', entity: 'MenuCategory', entityId: category.id },
     });
-    emitTo([ROOMS.admin, ROOMS.pos], 'menu:changed', { reason: 'category-created' });
     return { category };
   });
 }

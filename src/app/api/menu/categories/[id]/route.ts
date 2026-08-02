@@ -2,7 +2,6 @@ import { prisma } from '@/lib/db';
 import { conflict, handler, notFound, parseBody, requireUser } from '@/lib/api';
 import { menuCategoryUpdateSchema } from '@/lib/validators';
 import { uniqueSlug } from '@/lib/slug';
-import { emitTo, ROOMS } from '@/lib/realtime';
 
 export const dynamic = 'force-dynamic';
 
@@ -30,7 +29,6 @@ export async function PATCH(req: Request, { params }: Params) {
     await prisma.auditLog.create({
       data: { userId: user.id, action: 'update', entity: 'MenuCategory', entityId: id },
     });
-    emitTo([ROOMS.admin, ROOMS.pos], 'menu:changed', { reason: 'category-updated' });
     return { category };
   });
 }
@@ -51,7 +49,6 @@ export async function DELETE(_req: Request, { params }: Params) {
     await prisma.auditLog.create({
       data: { userId: user.id, action: 'delete', entity: 'MenuCategory', entityId: id },
     });
-    emitTo([ROOMS.admin, ROOMS.pos], 'menu:changed', { reason: 'category-deleted' });
     return { ok: true };
   });
 }

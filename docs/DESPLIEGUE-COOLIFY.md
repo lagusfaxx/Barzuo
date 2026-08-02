@@ -3,8 +3,8 @@
 Guía completa, desde cero, para poner el sistema en producción.
 
 BARZUO se despliega como **dos recursos**: una base PostgreSQL y la aplicación.
-La aplicación es un único contenedor que sirve la web pública, el panel, el POS
-y las comandas, y que expone WebSockets en el mismo puerto HTTP.
+La aplicación es un único contenedor que sirve el sitio público y el panel de
+contenidos.
 
 ---
 
@@ -106,8 +106,8 @@ mapa.
 
 ## 4. Volumen persistente para las imágenes
 
-Las imágenes que se suben desde el CMS (afiches, fotos de productos, galería)
-se guardan en disco. Sin volumen, se pierden en cada despliegue.
+Las imágenes que se suben desde el panel (flyers, fotos de productos, galería y
+el banner de portada) se guardan en disco. Sin volumen, se pierden en cada despliegue.
 
 En la aplicación → **Storages** → **+ Add**:
 
@@ -119,15 +119,10 @@ Debe coincidir con `UPLOAD_DIR`.
 
 ---
 
-## 5. Dominio, HTTPS y WebSockets
+## 5. Dominio y HTTPS
 
 1. En **General** → **Domains**, poné `https://tu-dominio`.
 2. Coolify emite el certificado con Let's Encrypt automáticamente.
-3. **No hace falta ninguna configuración extra de WebSockets**: Socket.IO
-   comparte el puerto 3000 con el HTTP, y el proxy de Coolify (Traefik) hace el
-   *upgrade* de la conexión por sí solo. La aplicación además arranca en modo
-   *polling* y sube a WebSocket cuando puede, así que sigue funcionando incluso
-   detrás de proxies restrictivos.
 
 ---
 
@@ -163,22 +158,20 @@ Pulsá **Deploy**. En el primer arranque el contenedor:
 2. Espera a que PostgreSQL acepte conexiones.
 3. Aplica las migraciones con `prisma migrate deploy`.
 4. Ejecuta el seed si `RUN_SEED=true`.
-5. Levanta Next.js + Socket.IO.
+5. Levanta la aplicación.
 
-En los logs deberías ver:
-
-```
-▲ BARZUO listo en http://0.0.0.0:3000 (producción)
-  Tiempo real: Socket.IO en path /api/realtime
-```
+En los logs deberías ver que Next arrancó y responde en el puerto 3000.
 
 ### Después del primer despliegue
 
 1. Entrá a `https://tu-dominio/login` con el usuario administrador.
-2. Cambiá las contraseñas de los usuarios de demostración (o eliminalos) desde
+2. Cambiá la contraseña del editor de demostración, o eliminalo, desde
    **Usuarios**.
 3. Poné `RUN_SEED=false` en las variables de entorno.
-4. Ajustá dirección, horarios, teléfono y redes en **Configuración**.
+4. Ajustá dirección, horarios, teléfono y redes en **Configuración**, y subí el
+   banner de portada.
+5. Reemplazá los eventos, productos y fotos de ejemplo por los reales: el arte
+   que viene cargado es provisorio.
 
 ---
 
@@ -191,11 +184,19 @@ Ya vienen definidos en el `Dockerfile`, no hay que configurarlos a mano:
 | Instalación | `npm ci` |
 | Build | `prisma generate && next build` |
 | Migraciones | `prisma migrate deploy` (en el entrypoint) |
-| Arranque | `npm run start` → `tsx server.ts` |
+| Arranque | `npm run start` → `next start` |
 
 ---
 
 ## 9. Actualizaciones
+
+> **Si venías de la versión con POS:** la migración
+> `20260802000000_solo_web_y_panel` elimina las tablas de pedidos, comandas y
+> mesas, y reduce los roles a `ADMIN` y `EDITOR`. Los usuarios de camarero,
+> cocina y barra se eliminan; los de tipo encargado pasan a administrador y
+> conviene bajarlos a editor desde el panel si no corresponde. **Hacé un backup
+> de la base antes de desplegar**, porque el historial de ventas no se conserva.
+
 
 Cada push a la rama configurada dispara un nuevo build si tenés el webhook
 activado. Las migraciones nuevas se aplican solas al arrancar. Los datos y las
@@ -218,7 +219,6 @@ imágenes subidas quedan intactos porque viven en volúmenes.
 | El contenedor se cierra al arrancar | Falta `AUTH_SECRET` o es corto | Generá uno con `openssl rand -base64 48` |
 | `Can't reach database server` | `DATABASE_URL` apunta a la IP pública o el host es incorrecto | Usá la URL interna con el nombre del servicio |
 | Las imágenes desaparecen al desplegar | Falta el volumen | Montá `/app/data/uploads` (paso 4) |
-| El indicador dice "Sin conexión" en POS/KDS | El proxy corta el upgrade | Verificá que el dominio esté bien configurado; la app igual funciona por polling |
 | El health check falla en el primer despliegue | Migraciones y seed todavía en curso | El *start period* ya es de 180 s; si aún así falla, revisá los logs del contenedor |
 | Cambié `NEXT_PUBLIC_SITE_URL` y no se refleja | Es una variable de build | Redesplegá con build limpio |
 | Nadie puede entrar tras un despliegue | Cambió `AUTH_SECRET` | Todas las sesiones se invalidan: volvé a iniciar sesión |

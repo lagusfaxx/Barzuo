@@ -7,11 +7,11 @@ import { handler, parseQuery } from '@/lib/api';
 export const dynamic = 'force-dynamic';
 
 const query = z.object({
-  /** "public" = carta del sitio, "pos" = todo lo vendible por el camarero */
-  scope: z.enum(['public', 'pos', 'all']).default('public'),
+  /** "public" = lo que ve el visitante; "all" = incluye ocultos, para el panel */
+  scope: z.enum(['public', 'all']).default('public'),
 });
 
-/** Carta completa agrupada por categoría; alimenta la web pública y el POS. */
+/** Carta completa agrupada por categoría. */
 export async function GET(req: Request) {
   return handler(async () => {
     const { scope } = parseQuery(req, query);
@@ -22,11 +22,7 @@ export async function GET(req: Request) {
       effectiveScope === 'all' ? {} : { active: true };
 
     const productWhere: Prisma.MenuProductWhereInput =
-      effectiveScope === 'public'
-        ? { publicVisible: true }
-        : effectiveScope === 'pos'
-          ? {}
-          : {};
+      effectiveScope === 'public' ? { publicVisible: true } : {};
 
     const categories = await prisma.menuCategory.findMany({
       where: categoryWhere,

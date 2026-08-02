@@ -1,7 +1,6 @@
 import { z } from 'zod';
 import { prisma } from '@/lib/db';
 import { handler, parseBody, requireUser } from '@/lib/api';
-import { emitTo, ROOMS } from '@/lib/realtime';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,7 +23,6 @@ export async function POST(req: Request) {
       ),
     );
 
-    emitTo([ROOMS.admin, ROOMS.pos], 'menu:changed', { reason: 'reordered' });
     return { ok: true, count: ids.length };
   });
 }

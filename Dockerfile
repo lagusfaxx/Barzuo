@@ -1,8 +1,7 @@
 # syntax=docker/dockerfile:1
 #
 # Imagen de producción de BARZUO.
-# Un único servicio sirve la web pública, el CMS, el POS y las comandas, y
-# expone Socket.IO en el mismo puerto HTTP (ver server.ts).
+# Un único servicio sirve la web pública y el panel de contenidos.
 
 # ---------------------------------------------------------------------------
 # 1. Dependencias
@@ -56,7 +55,6 @@ COPY --from=builder /app/public ./public
 COPY --from=builder /app/prisma ./prisma
 COPY --from=builder /app/package.json ./package.json
 COPY --from=builder /app/next.config.mjs ./next.config.mjs
-COPY --from=builder /app/server.ts ./server.ts
 COPY --from=builder /app/tsconfig.json ./tsconfig.json
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 

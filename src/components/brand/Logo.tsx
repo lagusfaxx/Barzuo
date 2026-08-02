@@ -72,7 +72,7 @@ export function Logo({ className, variant = 'full', title = 'BARZUO Restobar' }:
   );
 }
 
-/** Isotipo compacto para avatares, favicon y cabeceras internas del POS/KDS. */
+/** Isotipo compacto para avatares y favicon. */
 export function LogoMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 64 64" role="img" aria-label="BARZUO" className={cn('block max-w-full', className)}>

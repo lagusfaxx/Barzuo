@@ -7,7 +7,6 @@ import {
   LayoutDashboard,
   CalendarDays,
   UtensilsCrossed,
-  Grid3x3,
   Users,
   Images,
   Settings,
@@ -15,9 +14,6 @@ import {
   Menu,
   X,
   ExternalLink,
-  ChefHat,
-  Wine,
-  ClipboardList,
 } from 'lucide-react';
 import type { Role } from '@prisma/client';
 import { Logo } from '@/components/brand/Logo';
@@ -29,16 +25,9 @@ const NAV: { href: string; label: string; Icon: typeof LayoutDashboard; permissi
   { href: '/admin', label: 'Panel', Icon: LayoutDashboard, permission: 'admin.dashboard' },
   { href: '/admin/eventos', label: 'Cartelera', Icon: CalendarDays, permission: 'cms.events' },
   { href: '/admin/menu', label: 'Carta', Icon: UtensilsCrossed, permission: 'cms.menu' },
-  { href: '/admin/mesas', label: 'Salón y mesas', Icon: Grid3x3, permission: 'cms.tables' },
   { href: '/admin/galeria', label: 'Galería', Icon: Images, permission: 'cms.gallery' },
   { href: '/admin/usuarios', label: 'Usuarios', Icon: Users, permission: 'cms.users' },
   { href: '/admin/ajustes', label: 'Configuración', Icon: Settings, permission: 'cms.settings' },
-];
-
-const OPERATION: { href: string; label: string; Icon: typeof ChefHat; permission: Permission }[] = [
-  { href: '/pos', label: 'POS del salón', Icon: ClipboardList, permission: 'pos.use' },
-  { href: '/kds/cocina', label: 'Comandas cocina', Icon: ChefHat, permission: 'kds.kitchen' },
-  { href: '/kds/barra', label: 'Comandas barra', Icon: Wine, permission: 'kds.bar' },
 ];
 
 export function AdminShell({
@@ -53,7 +42,6 @@ export function AdminShell({
   const [open, setOpen] = useState(false);
 
   const items = NAV.filter((n) => can(user.role, n.permission));
-  const ops = OPERATION.filter((n) => can(user.role, n.permission));
 
   async function logout() {
     await api.post('/api/auth/logout').catch(() => null);
@@ -97,29 +85,7 @@ export function AdminShell({
           })}
         </ul>
 
-        {ops.length > 0 && (
-          <>
-            <p className="mt-8 px-3.5 font-cond text-[11px] uppercase tracking-[0.2em] text-bone-dim">
-              Operación
-            </p>
-            <ul className="mt-2 space-y-1">
-              {ops.map(({ href, label, Icon }) => (
-                <li key={href}>
-                  <Link
-                    href={href}
-                    onClick={() => setOpen(false)}
-                    className="flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm text-bone-muted transition-colors hover:bg-white/5 hover:text-bone"
-                  >
-                    <Icon className="h-4 w-4" aria-hidden />
-                    {label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-
-        <div className="mt-8 px-3.5">
+                <div className="mt-8 px-3.5">
           <Link
             href="/"
             target="_blank"

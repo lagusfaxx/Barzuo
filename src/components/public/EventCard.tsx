@@ -31,10 +31,13 @@ export function EventCard({
   event,
   priority,
   className,
+  tilt,
 }: {
   event: EventCardData;
   priority?: boolean;
   className?: string;
+  /** Inclinación leve, para que la cartelera no se lea como una grilla perfecta */
+  tilt?: 'left' | 'right';
 }) {
   const date = new Date(event.startsAt);
   const isSoldOut = event.status === 'SOLD_OUT';
@@ -45,7 +48,9 @@ export function EventCard({
     <article
       className={cn(
         'group relative overflow-hidden rounded-2xl border border-ink-line bg-ink-soft',
-        'transition-all duration-500 hover:-translate-y-1 hover:border-blood-700/70 hover:shadow-card',
+        'transition-all duration-500 hover:-translate-y-1 hover:rotate-0 hover:border-blood-700/70 hover:shadow-card',
+        tilt === 'left' && '-rotate-[0.6deg]',
+        tilt === 'right' && 'rotate-[0.6deg]',
         className,
       )}
     >

@@ -3,12 +3,12 @@
  *
  * - Siempre crea/actualiza el usuario administrador a partir de las variables
  *   SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD.
- * - Si SEED_DEMO_DATA !== 'false' carga además el juego completo de datos de
- *   demostración (equipo, salón, carta, cartelera y pedidos de prueba).
+ * - Si SEED_DEMO_DATA !== 'false' carga además contenido de ejemplo (cartelera,
+ *   carta, galería y textos del sitio) para que la web no arranque vacía.
  *
  * Es idempotente: se puede volver a ejecutar sin duplicar información.
  */
-import { PrismaClient, type Station } from '@prisma/client';
+import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
@@ -37,73 +37,20 @@ async function seedAdmin() {
   console.log(`✓ Administrador listo: ${email}`);
 }
 
-const DEMO_USERS = [
-  { email: 'encargado@barzuo.uy', name: 'Valentina Rocha', role: 'MANAGER' as const },
-  { email: 'camarero@barzuo.uy', name: 'Martín Suárez', role: 'WAITER' as const },
-  { email: 'camarera@barzuo.uy', name: 'Lucía Pereira', role: 'WAITER' as const },
-  { email: 'cocina@barzuo.uy', name: 'Cocina BARZUO', role: 'KITCHEN' as const },
-  { email: 'barra@barzuo.uy', name: 'Barra BARZUO', role: 'BAR' as const },
-];
-
-async function seedUsers() {
+async function seedEditor() {
   const passwordHash = await hash(DEMO_PASSWORD);
-  for (const u of DEMO_USERS) {
-    await prisma.user.upsert({
-      where: { email: u.email },
-      create: { ...u, passwordHash, active: true },
-      update: { name: u.name, role: u.role },
-    });
-  }
-  console.log(`✓ ${DEMO_USERS.length} usuarios de demo`);
-}
-
-async function seedZonesAndTables() {
-  const zones = [
-    { name: 'Salón', position: 0 },
-    { name: 'Barra', position: 1 },
-    { name: 'Terraza', position: 2 },
-  ];
-  const zoneIds: Record<string, string> = {};
-  for (const z of zones) {
-    const zone = await prisma.zone.upsert({
-      where: { name: z.name },
-      create: z,
-      update: { position: z.position },
-    });
-    zoneIds[z.name] = zone.id;
-  }
-
-  const tables: { label: string; zone: string; capacity: number; posX: number; posY: number }[] = [];
-  // Salón: grilla de 4×3
-  let n = 1;
-  for (let y = 0; y < 3; y++) {
-    for (let x = 0; x < 4; x++) {
-      tables.push({ label: String(n++), zone: 'Salón', capacity: x === 3 ? 6 : 4, posX: x, posY: y });
-    }
-  }
-  // Barra: taburetes
-  for (let x = 0; x < 4; x++) {
-    tables.push({ label: `Barra ${x + 1}`, zone: 'Barra', capacity: 2, posX: x, posY: 0 });
-  }
-  // Terraza
-  for (let x = 0; x < 3; x++) {
-    tables.push({ label: `Terraza ${x + 1}`, zone: 'Terraza', capacity: 6, posX: x, posY: 0 });
-  }
-
-  for (const t of tables) {
-    await prisma.table.upsert({
-      where: { label: t.label },
-      create: {
-        label: t.label,
-        capacity: t.capacity,
-        posX: t.posX,
-        posY: t.posY,
-        zoneId: zoneIds[t.zone],
-      },
-      update: { capacity: t.capacity, posX: t.posX, posY: t.posY, zoneId: zoneIds[t.zone] },
-    });
-  }
-  console.log(`✓ ${tables.length} mesas en ${zones.length} zonas`);
+  await prisma.user.upsert({
+    where: { email: 'editor@barzuo.uy' },
+    create: {
+      email: 'editor@barzuo.uy',
+      name: 'Valentina Rocha',
+      role: 'EDITOR',
+      passwordHash,
+      active: true,
+    },
+    update: { name: 'Valentina Rocha', role: 'EDITOR' },
+  });
+  console.log('✓ Usuario editor de demostración');
 }
 
 interface DemoProduct {
@@ -112,13 +59,11 @@ interface DemoProduct {
   description?: string;
   image?: string;
   featured?: boolean;
-  prepMinutes?: number;
 }
 
 interface DemoCategory {
   name: string;
   slug: string;
-  station: Station;
   icon: string;
   description: string;
   products: DemoProduct[];
@@ -128,7 +73,6 @@ const MENU: DemoCategory[] = [
   {
     name: 'Cervezas',
     slug: 'cervezas',
-    station: 'BAR',
     icon: '🍺',
     description: 'Tiradas y en botella, siempre bien frías.',
     products: [
@@ -142,7 +86,6 @@ const MENU: DemoCategory[] = [
   {
     name: 'Cócteles',
     slug: 'cocteles',
-    station: 'BAR',
     icon: '🍸',
     description: 'Coctelería de autor y clásicos bien ejecutados.',
     products: [
@@ -158,7 +101,6 @@ const MENU: DemoCategory[] = [
   {
     name: 'Destilados',
     slug: 'destilados',
-    station: 'BAR',
     icon: '🥃',
     description: 'Etiquetas seleccionadas, servidas como corresponde.',
     products: [
@@ -172,7 +114,6 @@ const MENU: DemoCategory[] = [
   {
     name: 'Bebidas',
     slug: 'bebidas',
-    station: 'BAR',
     icon: '🥤',
     description: 'Sin alcohol, para acompañar la noche.',
     products: [
@@ -185,44 +126,50 @@ const MENU: DemoCategory[] = [
   {
     name: 'Comida',
     slug: 'comida',
-    station: 'KITCHEN',
     icon: '🍔',
     description: 'Cocina de bar, generosa y sin vueltas.',
     products: [
-      { name: 'Hamburguesa BARZUO', price: 590, description: 'Doble medallón, cheddar, panceta y salsa de la casa.', image: '/demo/prod-burger.svg', featured: true, prepMinutes: 15 },
-      { name: 'Hamburguesa veggie', price: 540, description: 'Medallón de garbanzo y remolacha.', image: '/demo/prod-burger.svg', prepMinutes: 14 },
-      { name: 'Papas bravas', price: 340, description: 'Con alioli y salsa picante.', image: '/demo/prod-papas.svg', prepMinutes: 10 },
-      { name: 'Papas con cheddar y panceta', price: 420, description: 'Para compartir.', image: '/demo/prod-papas.svg', featured: true, prepMinutes: 12 },
-      { name: 'Pizza margarita', price: 560, description: 'Masa madre, mozzarella y albahaca.', image: '/demo/prod-pizza.svg', prepMinutes: 18 },
-      { name: 'Milanesa al pan', price: 480, description: 'Con lechuga, tomate y mayonesa casera.', image: '/demo/prod-burger.svg', prepMinutes: 16 },
-      { name: 'Nachos con guacamole', price: 390, description: 'Cheddar fundido y pico de gallo.', image: '/demo/prod-tabla.svg', prepMinutes: 9 },
+      { name: 'Hamburguesa BARZUO', price: 590, description: 'Doble medallón, cheddar, panceta y salsa de la casa.', image: '/demo/prod-burger.svg', featured: true },
+      { name: 'Hamburguesa veggie', price: 540, description: 'Medallón de garbanzo y remolacha.', image: '/demo/prod-burger.svg' },
+      { name: 'Papas bravas', price: 340, description: 'Con alioli y salsa picante.', image: '/demo/prod-papas.svg' },
+      { name: 'Papas con cheddar y panceta', price: 420, description: 'Para compartir.', image: '/demo/prod-papas.svg', featured: true },
+      { name: 'Pizza margarita', price: 560, description: 'Masa madre, mozzarella y albahaca.', image: '/demo/prod-pizza.svg' },
+      { name: 'Milanesa al pan', price: 480, description: 'Con lechuga, tomate y mayonesa casera.', image: '/demo/prod-burger.svg' },
+      { name: 'Nachos con guacamole', price: 390, description: 'Cheddar fundido y pico de gallo.', image: '/demo/prod-tabla.svg' },
     ],
   },
   {
     name: 'Tablas',
     slug: 'tablas',
-    station: 'KITCHEN',
     icon: '🧀',
     description: 'Para compartir en la mesa mientras suena la banda.',
     products: [
-      { name: 'Tabla BARZUO (2 personas)', price: 890, description: 'Quesos, fiambres, aceitunas y panes.', image: '/demo/prod-tabla.svg', featured: true, prepMinutes: 12 },
-      { name: 'Tabla grande (4 personas)', price: 1450, description: 'Selección ampliada con conservas.', image: '/demo/prod-tabla.svg', prepMinutes: 15 },
-      { name: 'Tabla de quesos', price: 780, description: 'Cinco variedades con dulces.', image: '/demo/prod-tabla.svg', prepMinutes: 10 },
+      { name: 'Tabla BARZUO (2 personas)', price: 890, description: 'Quesos, fiambres, aceitunas y panes.', image: '/demo/prod-tabla.svg', featured: true },
+      { name: 'Tabla grande (4 personas)', price: 1450, description: 'Selección ampliada con conservas.', image: '/demo/prod-tabla.svg' },
+      { name: 'Tabla de quesos', price: 780, description: 'Cinco variedades con dulces.', image: '/demo/prod-tabla.svg' },
     ],
   },
   {
     name: 'Postres',
     slug: 'postres',
-    station: 'KITCHEN',
     icon: '🍰',
     description: 'El cierre dulce de la noche.',
     products: [
-      { name: 'Volcán de chocolate', price: 330, description: 'Con helado de crema.', image: '/demo/prod-postre.svg', featured: true, prepMinutes: 12 },
-      { name: 'Flan casero', price: 260, description: 'Con dulce de leche y crema.', image: '/demo/prod-postre.svg', prepMinutes: 5 },
-      { name: 'Cheesecake de frutos rojos', price: 310, description: 'Base de galleta y coulis.', image: '/demo/prod-postre.svg', prepMinutes: 5 },
+      { name: 'Volcán de chocolate', price: 330, description: 'Con helado de crema.', image: '/demo/prod-postre.svg', featured: true },
+      { name: 'Flan casero', price: 260, description: 'Con dulce de leche y crema.', image: '/demo/prod-postre.svg' },
+      { name: 'Cheesecake de frutos rojos', price: 310, description: 'Base de galleta y coulis.', image: '/demo/prod-postre.svg' },
     ],
   },
 ];
+
+function slugify(input: string): string {
+  return input
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '');
+}
 
 async function seedMenu() {
   let catPos = 0;
@@ -234,23 +181,17 @@ async function seedMenu() {
       create: {
         name: cat.name,
         slug: cat.slug,
-        station: cat.station,
         icon: cat.icon,
         description: cat.description,
         position: catPos,
       },
-      update: { name: cat.name, station: cat.station, icon: cat.icon, position: catPos },
+      update: { name: cat.name, icon: cat.icon, position: catPos },
     });
     catPos += 1;
 
     let pos = 0;
     for (const p of cat.products) {
-      const slug = `${cat.slug}-${p.name
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/(^-|-$)/g, '')}`;
+      const slug = `${cat.slug}-${slugify(p.name)}`;
       await prisma.menuProduct.upsert({
         where: { slug },
         create: {
@@ -261,7 +202,6 @@ async function seedMenu() {
           imageUrl: p.image ?? null,
           categoryId: category.id,
           featured: p.featured ?? false,
-          prepMinutes: p.prepMinutes ?? null,
           position: pos,
         },
         update: {
@@ -351,7 +291,7 @@ async function seedEvents() {
       cover: 500,
       featured: true,
       description:
-        'Ricoteros de ley: dos horas de clásicos ricoteros con la potencia de una banda completa y el público como protagonista.',
+        'Ricoteros de ley: dos horas de clásicos con la potencia de una banda completa y el público como protagonista.',
       extra: null,
     },
     {
@@ -464,7 +404,7 @@ async function seedEvents() {
     });
   }
 
-  // Un evento pasado, para que el archivo de cartelera no quede vacío.
+  // Un evento pasado, para que el archivo de la cartelera no quede vacío.
   const past = new Date();
   past.setDate(past.getDate() - 12);
   past.setHours(22, 0, 0, 0);
@@ -516,158 +456,19 @@ async function seedSettings() {
     'site.whatsapp': 'https://wa.me/59899000000',
     'site.tagline': 'Restobar · Tributos y música en vivo',
     'site.about':
-      'BARZUO nació en 2024 con una idea simple: que salir a comer algo y salir a ver música sean la misma noche. Cocina de bar sin vueltas, coctelería trabajada y un escenario que se enciende todas las semanas con tributos, bandas en vivo y DJ sets.',
+      'Abrimos en 2024 en Batlle y Ordóñez, con un escenario en el fondo y la cocina abierta hasta tarde. Acá la banda no es música funcional: es el motivo por el que se sale.',
     'site.hours.week': 'Miércoles a jueves · 19:00 – 02:00',
     'site.hours.weekend': 'Viernes y sábados · 19:00 – 05:00',
     'site.hours.sunday': 'Domingos · 19:00 – 01:00',
     'site.maps.lat': '-34.8756',
     'site.maps.lng': '-56.1512',
+    'site.hero.image': '/demo/hero.svg',
   };
 
   for (const [key, value] of Object.entries(settings)) {
     await prisma.siteSetting.upsert({ where: { key }, create: { key, value }, update: {} });
   }
-  console.log(`✓ Configuración del sitio`);
-}
-
-/** Pedidos de prueba para ver el POS y las comandas con datos desde el minuto cero. */
-async function seedOrders() {
-  const existing = await prisma.order.count();
-  if (existing > 0) {
-    console.log('· Ya existen pedidos: se omite el seed de servicio');
-    return;
-  }
-
-  const waiter = await prisma.user.findUnique({ where: { email: 'camarero@barzuo.uy' } });
-  const waiter2 = await prisma.user.findUnique({ where: { email: 'camarera@barzuo.uy' } });
-  if (!waiter || !waiter2) return;
-
-  const productBySlug = async (slug: string) =>
-    prisma.menuProduct.findUniqueOrThrow({
-      where: { slug },
-      include: { category: { select: { station: true } } },
-    });
-
-  const tables = await prisma.table.findMany({ orderBy: { label: 'asc' } });
-  const table8 = tables.find((t) => t.label === '8') ?? tables[0];
-  const table3 = tables.find((t) => t.label === '3') ?? tables[1];
-  const table5 = tables.find((t) => t.label === '5') ?? tables[2];
-
-  let seq = 1;
-  const code = () => String(seq++).padStart(4, '0');
-
-  // --- Mesa 8: comanda enviada, cocina y barra trabajando ------------------
-  const cerveza = await productBySlug('cervezas-pilsen-1l');
-  const burger = await productBySlug('comida-hamburguesa-barzuo');
-  const papas = await productBySlug('comida-papas-bravas');
-
-  const order8 = await prisma.order.create({
-    data: {
-      code: code(),
-      tableId: table8.id,
-      waiterId: waiter.id,
-      guests: 4,
-      status: 'IN_PROGRESS',
-      openedAt: new Date(Date.now() - 26 * 60 * 1000),
-    },
-  });
-
-  const kitchenTicket = await prisma.ticket.create({
-    data: { code: 'C-001', orderId: order8.id, station: 'KITCHEN', status: 'PREPARING', startedAt: new Date(Date.now() - 8 * 60 * 1000) },
-  });
-  const barTicket = await prisma.ticket.create({
-    data: { code: 'B-001', orderId: order8.id, station: 'BAR', status: 'READY', readyAt: new Date(Date.now() - 3 * 60 * 1000) },
-  });
-
-  const sentAt = new Date(Date.now() - 18 * 60 * 1000);
-  await prisma.orderItem.createMany({
-    data: [
-      {
-        orderId: order8.id, productId: cerveza.id, nameSnapshot: cerveza.name,
-        unitPrice: cerveza.price, quantity: 2, station: 'BAR', status: 'READY',
-        ticketId: barTicket.id, sentAt, readyAt: new Date(Date.now() - 3 * 60 * 1000),
-      },
-      {
-        orderId: order8.id, productId: burger.id, nameSnapshot: burger.name,
-        unitPrice: burger.price, quantity: 1, station: 'KITCHEN', status: 'PREPARING',
-        ticketId: kitchenTicket.id, sentAt, note: 'Sin cebolla',
-      },
-      {
-        orderId: order8.id, productId: papas.id, nameSnapshot: papas.name,
-        unitPrice: papas.price, quantity: 1, station: 'KITCHEN', status: 'PREPARING',
-        ticketId: kitchenTicket.id, sentAt,
-      },
-    ],
-  });
-
-  // --- Mesa 3: borrador en curso -------------------------------------------
-  const negroni = await productBySlug('cocteles-negroni-barzuo');
-  const tabla = await productBySlug('tablas-tabla-barzuo-2-personas');
-
-  const order3 = await prisma.order.create({
-    data: {
-      code: code(),
-      tableId: table3.id,
-      waiterId: waiter2.id,
-      guests: 2,
-      status: 'OPEN',
-      openedAt: new Date(Date.now() - 6 * 60 * 1000),
-    },
-  });
-  await prisma.orderItem.createMany({
-    data: [
-      { orderId: order3.id, productId: negroni.id, nameSnapshot: negroni.name, unitPrice: negroni.price, quantity: 2, station: 'BAR', status: 'DRAFT' },
-      { orderId: order3.id, productId: tabla.id, nameSnapshot: tabla.name, unitPrice: tabla.price, quantity: 1, station: 'KITCHEN', status: 'DRAFT', note: 'Sin aceitunas' },
-    ],
-  });
-
-  // --- Mesa 5: cuenta cerrada hace un rato ---------------------------------
-  const gintonic = await productBySlug('cocteles-gin-tonic-de-autor');
-  const pizza = await productBySlug('comida-pizza-margarita');
-
-  const order5 = await prisma.order.create({
-    data: {
-      code: code(),
-      tableId: table5.id,
-      waiterId: waiter.id,
-      guests: 2,
-      status: 'CLOSED',
-      paymentMethod: 'CARD',
-      openedAt: new Date(Date.now() - 3 * 60 * 60 * 1000),
-      closedAt: new Date(Date.now() - 90 * 60 * 1000),
-      closedById: waiter.id,
-    },
-  });
-  const closedTicket = await prisma.ticket.create({
-    data: { code: 'C-000', orderId: order5.id, station: 'KITCHEN', status: 'DELIVERED', deliveredAt: new Date(Date.now() - 2 * 60 * 60 * 1000) },
-  });
-  await prisma.orderItem.createMany({
-    data: [
-      { orderId: order5.id, productId: gintonic.id, nameSnapshot: gintonic.name, unitPrice: gintonic.price, quantity: 2, station: 'BAR', status: 'DELIVERED' },
-      { orderId: order5.id, productId: pizza.id, nameSnapshot: pizza.name, unitPrice: pizza.price, quantity: 1, station: 'KITCHEN', status: 'DELIVERED', ticketId: closedTicket.id },
-    ],
-  });
-
-  // Totales y estados de mesa consistentes con lo cargado.
-  for (const id of [order8.id, order3.id, order5.id]) {
-    const items = await prisma.orderItem.findMany({ where: { orderId: id } });
-    const subtotal = items
-      .filter((i) => i.status !== 'CANCELLED')
-      .reduce((acc, i) => acc + Number(i.unitPrice) * i.quantity, 0);
-    await prisma.order.update({ where: { id }, data: { subtotal, total: subtotal } });
-  }
-  await prisma.table.update({ where: { id: table8.id }, data: { status: 'OCCUPIED', waiterId: waiter.id } });
-  await prisma.table.update({ where: { id: table3.id }, data: { status: 'OCCUPIED', waiterId: waiter2.id } });
-
-  await prisma.orderEvent.createMany({
-    data: [
-      { orderId: order8.id, userId: waiter.id, type: 'order.opened', message: `Cuenta abierta en ${table8.label}` },
-      { orderId: order8.id, userId: waiter.id, type: 'order.sent', message: 'Comanda enviada a cocina y barra' },
-      { orderId: order3.id, userId: waiter2.id, type: 'order.opened', message: `Cuenta abierta en ${table3.label}` },
-    ],
-  });
-
-  console.log('✓ Servicio de prueba: 3 cuentas (enviada, borrador y cerrada)');
+  console.log('✓ Configuración del sitio');
 }
 
 async function main() {
@@ -675,22 +476,18 @@ async function main() {
   await seedAdmin();
 
   if (process.env.SEED_DEMO_DATA === 'false') {
-    console.log('· SEED_DEMO_DATA=false → sin datos de demostración');
+    console.log('· SEED_DEMO_DATA=false → sin contenido de demostración');
     return;
   }
 
-  await seedUsers();
-  await seedZonesAndTables();
+  await seedEditor();
   await seedMenu();
   await seedEvents();
   await seedGallery();
   await seedSettings();
-  await seedOrders();
 
-  console.log('\nCredenciales de demostración (cambiarlas antes de producción):');
-  console.table(
-    DEMO_USERS.map((u) => ({ Rol: u.role, Email: u.email, Password: DEMO_PASSWORD })),
-  );
+  console.log('\nUsuario editor de demostración (cambiar antes de producción):');
+  console.table([{ Rol: 'EDITOR', Email: 'editor@barzuo.uy', Password: DEMO_PASSWORD }]);
   console.log('');
 }
 

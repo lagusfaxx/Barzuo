@@ -69,8 +69,7 @@ export function LocationSection(props: LocationProps) {
       <div className="container-x">
         <SectionHeading
           eyebrow="Dónde estamos"
-          title="Te esperamos acá"
-          description="A pasos de Av. Italia, con estacionamiento en la zona y transporte público a una cuadra."
+          title="Cómo llegar"
         />
 
         <div className="mt-14 grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">

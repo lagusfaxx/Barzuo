@@ -5,7 +5,6 @@ import { getCurrentUser } from '@/lib/auth';
 import { handler, parseBody, parseQuery, requireUser } from '@/lib/api';
 import { eventSchema } from '@/lib/validators';
 import { uniqueSlug } from '@/lib/slug';
-import { emitTo, ROOMS } from '@/lib/realtime';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,7 +23,7 @@ export async function GET(req: Request) {
   return handler(async () => {
     const query = parseQuery(req, listQuery);
     const user = await getCurrentUser();
-    const isStaff = user?.role === 'ADMIN' || user?.role === 'MANAGER';
+    const isStaff = Boolean(user);
 
     const where: Prisma.EventWhereInput = {};
     if (isStaff) {
@@ -74,7 +73,6 @@ export async function POST(req: Request) {
     await prisma.auditLog.create({
       data: { userId: user.id, action: 'create', entity: 'Event', entityId: event.id },
     });
-    emitTo([ROOMS.admin], 'events:changed', { reason: 'created' });
 
     return { event };
   });

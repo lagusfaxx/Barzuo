@@ -56,10 +56,10 @@ export default async function MenuPage() {
         />
         <div className="container-x relative text-center">
           <p className="eyebrow">La carta</p>
-          <h1 className="display-lg mt-5">Nuestra carta</h1>
-          <p className="mx-auto mt-5 max-w-2xl text-balance text-base leading-relaxed text-bone-muted">
-            Cocina de bar para compartir, barra con coctelería trabajada y una selección de cervezas
-            que cambia con la temporada. Precios en pesos uruguayos.
+          <h1 className="display-lg mt-5">Carta</h1>
+          <p className="mx-auto mt-5 max-w-xl text-balance text-base leading-relaxed text-bone-muted">
+            Cocina de bar para compartir y barra con coctelería trabajada. Precios en pesos
+            uruguayos.
           </p>
         </div>
       </header>
@@ -67,8 +67,8 @@ export default async function MenuPage() {
       {visible.length === 0 ? (
         <div className="container-x py-24">
           <EmptyState
-            title="La carta se está actualizando"
-            description="Estamos cargando los productos. Volvé en un rato o consultanos por WhatsApp."
+            title="Carta en actualización"
+            description="Escribinos y te contamos qué hay hoy."
             action={
               <a
                 href={settings['site.whatsapp']}

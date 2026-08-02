@@ -10,8 +10,6 @@ import {
   Star,
   ChevronUp,
   ChevronDown,
-  ChefHat,
-  Wine,
   Search,
   EyeOff,
   Eye,
@@ -36,14 +34,11 @@ import { useToast } from '@/components/ui/Toast';
 import { api, ApiClientError, fetcher } from '@/lib/client';
 import { cn, formatMoney } from '@/lib/utils';
 
-type Station = 'KITCHEN' | 'BAR';
-
 interface Category {
   id: string;
   name: string;
   slug: string;
   description: string | null;
-  station: Station;
   icon: string | null;
   position: number;
   active: boolean;
@@ -57,20 +52,17 @@ interface Product {
   price: string;
   imageUrl: string | null;
   categoryId: string;
-  station: Station | null;
   available: boolean;
   featured: boolean;
   publicVisible: boolean;
   position: number;
-  prepMinutes: number | null;
   allergens: string | null;
-  category: { id: string; name: string; station: Station };
+  category: { id: string; name: string };
 }
 
 const emptyCategory = {
   name: '',
   description: '',
-  station: 'BAR' as Station,
   icon: '',
   active: true,
 };
@@ -81,11 +73,9 @@ const emptyProduct = {
   price: '',
   imageUrl: null as string | null,
   categoryId: '',
-  station: '' as '' | Station,
   available: true,
   featured: false,
   publicVisible: true,
-  prepMinutes: '',
   allergens: '',
 };
 
@@ -137,7 +127,6 @@ export function MenuManager() {
         ? {
             name: category.name,
             description: category.description ?? '',
-            station: category.station,
             icon: category.icon ?? '',
             active: category.active,
           }
@@ -158,7 +147,6 @@ export function MenuManager() {
       const payload = {
         name: catForm.name.trim(),
         description: catForm.description.trim() || null,
-        station: catForm.station,
         icon: catForm.icon.trim() || null,
         active: catForm.active,
       };
@@ -220,11 +208,9 @@ export function MenuManager() {
             price: String(Number(product.price)),
             imageUrl: product.imageUrl,
             categoryId: product.categoryId,
-            station: product.station ?? '',
             available: product.available,
             featured: product.featured,
             publicVisible: product.publicVisible,
-            prepMinutes: product.prepMinutes != null ? String(product.prepMinutes) : '',
             allergens: product.allergens ?? '',
           }
         : { ...emptyProduct, categoryId: categoryFilter || catList[0]?.id || '' },
@@ -252,11 +238,9 @@ export function MenuManager() {
         price: Number(prodForm.price),
         imageUrl: prodForm.imageUrl,
         categoryId: prodForm.categoryId,
-        station: prodForm.station || null,
         available: prodForm.available,
         featured: prodForm.featured,
         publicVisible: prodForm.publicVisible,
-        prepMinutes: prodForm.prepMinutes === '' ? null : Number(prodForm.prepMinutes),
         allergens: prodForm.allergens.trim() || null,
       };
       if (prodEditing) await api.patch(`/api/menu/products/${prodEditing.id}`, payload);
@@ -287,12 +271,9 @@ export function MenuManager() {
     if (!prodDelete) return;
     setDeleting(true);
     try {
-      const res = await api.del<{ archived: boolean; message?: string }>(
-        `/api/menu/products/${prodDelete.id}`,
-      );
+      await api.del(`/api/menu/products/${prodDelete.id}`);
       await products.mutate();
-      if (res.archived) toast.info('Producto archivado', res.message);
-      else toast.success('Producto eliminado');
+      toast.success('Producto eliminado');
       setProdDelete(null);
     } catch (err) {
       toast.error('No se pudo eliminar', err instanceof ApiClientError ? err.message : undefined);
@@ -308,7 +289,7 @@ export function MenuManager() {
     <>
       <AdminPageHeader
         title="Carta"
-        description="Categorías, productos, precios y disponibilidad. Los cambios se ven al instante en la web y en el POS."
+        description="Categorías, productos, precios y disponibilidad. Los cambios se ven al instante en la web."
         actions={
           <>
             <Button variant="ghost" onClick={() => openCategory()} icon={<Plus className="h-4 w-4" />}>
@@ -403,14 +384,6 @@ export function MenuManager() {
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <h3 className="font-display text-lg text-bone">{category.name}</h3>
-                        <Badge tone={category.station === 'KITCHEN' ? 'amber' : 'blue'}>
-                          {category.station === 'KITCHEN' ? (
-                            <ChefHat className="h-3 w-3" />
-                          ) : (
-                            <Wine className="h-3 w-3" />
-                          )}
-                          {category.station === 'KITCHEN' ? 'Cocina' : 'Barra'}
-                        </Badge>
                         {!category.active && <Badge tone="neutral">Oculta</Badge>}
                       </div>
                       <p className="mt-0.5 text-xs text-bone-dim">
@@ -513,10 +486,7 @@ export function MenuManager() {
                           {!product.publicVisible && <Badge tone="neutral">Sólo interno</Badge>}
                         </div>
                         <p className="mt-0.5 text-xs text-bone-dim">
-                          {product.category.name} ·{' '}
-                          {(product.station ?? product.category.station) === 'KITCHEN'
-                            ? 'Cocina'
-                            : 'Barra'}
+                          {product.category.name}
                           {product.description ? ` · ${product.description.slice(0, 60)}` : ''}
                         </p>
                       </div>
@@ -595,17 +565,6 @@ export function MenuManager() {
                 placeholder="🍺"
                 maxLength={4}
               />
-            </Field>
-            <Field label="Estación" hint="A dónde va la comanda">
-              <Select
-                value={catForm.station}
-                onChange={(e) =>
-                  setCatForm((f) => ({ ...f, station: e.target.value as Station }))
-                }
-              >
-                <option value="BAR">Barra</option>
-                <option value="KITCHEN">Cocina</option>
-              </Select>
             </Field>
           </div>
 
@@ -695,27 +654,7 @@ export function MenuManager() {
               </Field>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-3">
-              <Field label="Estación" hint="Por defecto usa la de la categoría">
-                <Select
-                  value={prodForm.station}
-                  onChange={(e) =>
-                    setProdForm((f) => ({ ...f, station: e.target.value as '' | Station }))
-                  }
-                >
-                  <option value="">Heredar</option>
-                  <option value="KITCHEN">Cocina</option>
-                  <option value="BAR">Barra</option>
-                </Select>
-              </Field>
-              <Field label="Prep. (min)" hint="Referencia para el KDS">
-                <Input
-                  type="number"
-                  min={0}
-                  value={prodForm.prepMinutes}
-                  onChange={(e) => setProdForm((f) => ({ ...f, prepMinutes: e.target.value }))}
-                />
-              </Field>
+            <div className="grid gap-4">
               <Field label="Alérgenos">
                 <Input
                   value={prodForm.allergens}
@@ -772,7 +711,7 @@ export function MenuManager() {
       <ConfirmDialog
         open={Boolean(prodDelete)}
         title="Eliminar producto"
-        message={`¿Eliminar "${prodDelete?.name}"? Si ya se vendió, se archivará en lugar de borrarse para conservar el histórico.`}
+        message={`¿Eliminar "${prodDelete?.name}" de la carta? Si sólo se quedó sin stock, conviene marcarlo como no disponible.`}
         confirmLabel="Eliminar"
         destructive
         loading={deleting}

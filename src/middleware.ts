@@ -10,21 +10,11 @@ import { jwtVerify } from 'jose';
 
 const SESSION_COOKIE = 'barzuo_session';
 
-type Role = 'ADMIN' | 'MANAGER' | 'WAITER' | 'KITCHEN' | 'BAR';
+type Role = 'ADMIN' | 'EDITOR';
 
 const RULES: { prefix: string; roles: Role[] }[] = [
-  { prefix: '/admin', roles: ['ADMIN', 'MANAGER'] },
-  { prefix: '/pos', roles: ['ADMIN', 'MANAGER', 'WAITER'] },
-  { prefix: '/kds/cocina', roles: ['ADMIN', 'MANAGER', 'KITCHEN'] },
-  { prefix: '/kds/barra', roles: ['ADMIN', 'MANAGER', 'BAR'] },
+  { prefix: '/admin', roles: ['ADMIN', 'EDITOR'] },
 ];
-
-function homeForRole(role: Role): string {
-  if (role === 'ADMIN' || role === 'MANAGER') return '/admin';
-  if (role === 'WAITER') return '/pos';
-  if (role === 'KITCHEN') return '/kds/cocina';
-  return '/kds/barra';
-}
 
 export async function middleware(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
@@ -51,10 +41,7 @@ export async function middleware(req: NextRequest) {
     const role = payload.role as Role;
     if (!role) return NextResponse.redirect(loginUrl);
 
-    if (!rule.roles.includes(role)) {
-      // Autenticado pero en la zona equivocada: lo mandamos a su pantalla.
-      return NextResponse.redirect(new URL(homeForRole(role), req.url));
-    }
+    if (!rule.roles.includes(role)) return NextResponse.redirect(loginUrl);
     return NextResponse.next();
   } catch {
     const res = NextResponse.redirect(loginUrl);
@@ -64,5 +51,5 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/admin/:path*', '/pos/:path*', '/kds/:path*'],
+  matcher: ['/admin/:path*'],
 };

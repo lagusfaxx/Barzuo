@@ -43,7 +43,7 @@ export const passwordSchema = z
 
 // --- Usuarios --------------------------------------------------------------
 
-export const roleSchema = z.enum(['ADMIN', 'MANAGER', 'WAITER', 'KITCHEN', 'BAR']);
+export const roleSchema = z.enum(['ADMIN', 'EDITOR']);
 
 export const userCreateSchema = z.object({
   name: trimmed(120).min(2, 'Nombre demasiado corto'),
@@ -100,13 +100,10 @@ export const eventCategorySchema = z.object({
 
 // --- Menú ------------------------------------------------------------------
 
-export const stationSchema = z.enum(['KITCHEN', 'BAR']);
-
 export const menuCategorySchema = z.object({
   name: trimmed(80).min(2, 'El nombre es obligatorio'),
   slug: slugSchema.optional(),
   description: optionalText(400),
-  station: stationSchema.default('BAR'),
   icon: optionalText(40),
   imageUrl: optionalText(600),
   position: z.coerce.number().int().min(0).default(0),
@@ -122,12 +119,10 @@ export const menuProductSchema = z.object({
   price: z.coerce.number().min(0, 'El precio no puede ser negativo').max(9999999),
   imageUrl: optionalText(600),
   categoryId: z.string().min(1, 'Elegí una categoría'),
-  station: stationSchema.optional().nullable(),
   available: z.boolean().default(true),
   featured: z.boolean().default(false),
   publicVisible: z.boolean().default(true),
   position: z.coerce.number().int().min(0).default(0),
-  prepMinutes: z.coerce.number().int().min(0).max(600).optional().nullable(),
   allergens: optionalText(300),
 });
 
@@ -136,99 +131,6 @@ export const menuProductUpdateSchema = menuProductSchema.partial();
 export const reorderSchema = z.object({
   ids: z.array(z.string().min(1)).min(1, 'Nada para reordenar'),
 });
-
-// --- Mesas -----------------------------------------------------------------
-
-export const tableStatusSchema = z.enum([
-  'AVAILABLE',
-  'OCCUPIED',
-  'BILL_REQUESTED',
-  'RESERVED',
-  'DISABLED',
-]);
-
-export const tableSchema = z.object({
-  label: trimmed(40).min(1, 'El número/nombre es obligatorio'),
-  capacity: z.coerce.number().int().min(1).max(50).default(4),
-  zoneId: optionalText(40),
-  active: z.boolean().default(true),
-  posX: z.coerce.number().int().min(0).max(40).default(0),
-  posY: z.coerce.number().int().min(0).max(40).default(0),
-});
-
-export const tableUpdateSchema = tableSchema.partial().extend({
-  status: tableStatusSchema.optional(),
-});
-
-export const zoneSchema = z.object({
-  name: trimmed(60).min(1),
-  position: z.coerce.number().int().min(0).default(0),
-  active: z.boolean().default(true),
-});
-
-// --- Pedidos ---------------------------------------------------------------
-
-export const orderCreateSchema = z.object({
-  tableId: z.string().min(1, 'Elegí una mesa'),
-  guests: z.coerce.number().int().min(1).max(60).default(2),
-  label: optionalText(60),
-  notes: optionalText(500),
-});
-
-export const orderItemInputSchema = z.object({
-  productId: z.string().min(1),
-  quantity: z.coerce.number().int().min(1).max(99).default(1),
-  note: optionalText(240),
-});
-
-export const addItemsSchema = z.object({
-  items: z.array(orderItemInputSchema).min(1, 'Agregá al menos un producto'),
-});
-
-export const updateItemSchema = z.object({
-  quantity: z.coerce.number().int().min(1).max(99).optional(),
-  note: optionalText(240),
-});
-
-export const closeOrderSchema = z.object({
-  paymentMethod: z.enum(['CASH', 'CARD', 'TRANSFER', 'OTHER', 'MIXED']),
-  discount: z.coerce.number().min(0).max(9999999).default(0),
-  tip: z.coerce.number().min(0).max(9999999).default(0),
-});
-
-export const moveItemsSchema = z.object({
-  itemIds: z.array(z.string().min(1)).min(1, 'Elegí al menos un producto'),
-  /** Cuenta destino existente… */
-  targetOrderId: z.string().min(1).optional(),
-  /** …o mesa destino, creando una cuenta nueva */
-  targetTableId: z.string().min(1).optional(),
-  targetLabel: optionalText(60),
-});
-
-export const orderUpdateSchema = z.object({
-  guests: z.coerce.number().int().min(1).max(60).optional(),
-  notes: optionalText(500),
-  label: optionalText(60),
-  status: z.enum(['OPEN', 'IN_PROGRESS', 'READY', 'BILL_REQUESTED']).optional(),
-});
-
-// --- Comandas (KDS) --------------------------------------------------------
-
-export const ticketStatusSchema = z.enum(['NEW', 'PREPARING', 'READY', 'DELIVERED', 'CANCELLED']);
-
-export const ticketUpdateSchema = z.object({
-  status: ticketStatusSchema.optional(),
-  priority: z.boolean().optional(),
-});
-
-export const itemStatusSchema = z.enum([
-  'DRAFT',
-  'SENT',
-  'PREPARING',
-  'READY',
-  'DELIVERED',
-  'CANCELLED',
-]);
 
 // --- Galería y settings ----------------------------------------------------
 

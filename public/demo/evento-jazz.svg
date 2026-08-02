@@ -1,55 +1,41 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200" viewBox="0 0 900 1200">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="0.4" y2="1">
-      <stop offset="0%" stop-color="#0b0b0e"/>
-      <stop offset="60%" stop-color="#0e0e12"/>
-      <stop offset="100%" stop-color="#050506"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0a0a0b"/>
+      <stop offset="100%" stop-color="#040405"/>
     </linearGradient>
-    <radialGradient id="halo" cx="50%" cy="30%" r="52%">
-      <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.75"/>
-      <stop offset="55%" stop-color="#c9a227" stop-opacity="0.2"/>
-      <stop offset="100%" stop-color="#3b82f6" stop-opacity="0"/>
+    <radialGradient id="halo" cx="50%" cy="34%" r="46%">
+      <stop offset="0%" stop-color="#c9a227" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#c9a227" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#c9a227" stop-opacity="0.85"/>
-      <stop offset="100%" stop-color="#c9a227" stop-opacity="0"/>
-    </linearGradient>
-    <linearGradient id="veil" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#050506" stop-opacity="0"/>
-      <stop offset="35%" stop-color="#050506" stop-opacity="0.75"/>
-      <stop offset="100%" stop-color="#050506" stop-opacity="0.97"/>
+      <stop offset="0%" stop-color="#f4f1ec" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#f4f1ec" stop-opacity="0"/>
     </linearGradient>
     
   <filter id="g">
-    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" stitchTiles="stitch"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="4" stitchTiles="stitch"/>
     <feColorMatrix type="saturate" values="0"/>
   </filter>
   </defs>
+
   <rect width="900" height="1200" fill="url(#bg)"/>
-  <polygon points="189.19721897691488,0 235.19721897691488,0 410.297197336331,744 159.19721897691488,744"
-      fill="url(#beam)" opacity="0.073"/><polygon points="374.70431067980826,0 420.70431067980826,0 641.5176679845899,744 344.70431067980826,744"
-      fill="url(#beam)" opacity="0.088"/><polygon points="589.4086066167802,0 635.4086066167802,0 845.3903550282121,744 559.4086066167802,744"
-      fill="url(#beam)" opacity="0.064"/><polygon points="771.1235595867038,0 817.1235595867038,0 1017.091225264594,744 741.1235595867038,744"
-      fill="url(#beam)" opacity="0.086"/>
-  <ellipse cx="450" cy="360" rx="450" ry="312" fill="url(#halo)"/>
-  <circle cx="450" cy="360" r="150" fill="none" stroke="#3b82f6" stroke-width="1.2" opacity="0.30"/><circle cx="450" cy="360" r="228" fill="none" stroke="#3b82f6" stroke-width="1.2" opacity="0.22"/><circle cx="450" cy="360" r="306" fill="none" stroke="#3b82f6" stroke-width="1.2" opacity="0.14"/>
-  <circle cx="450" cy="360" r="96" fill="#050506" opacity="0.55"/>
-  <circle cx="450" cy="360" r="96" fill="none" stroke="#3b82f6" stroke-width="2"/>
-  <text x="450" y="378" text-anchor="middle" font-family="Georgia,serif"
-    font-size="54" font-weight="700" fill="#f4f1ec" letter-spacing="4">BZ</text>
+  <polygon points="280,0 332,0 456,696 156,696"
+        fill="url(#beam)" opacity="0.07"/><polygon points="568,0 620,0 744,696 444,696"
+        fill="url(#beam)" opacity="0.07"/>
+  <ellipse cx="450" cy="408.00000000000006" rx="414" ry="288" fill="url(#halo)"/>
+  <g opacity="0.92"><circle cx="-30" cy="1105" r="13" fill="#000"/><rect x="-49" y="1114" width="38" height="95" rx="10" fill="#000"/><circle cx="6" cy="1096" r="15" fill="#000"/><rect x="-17" y="1107" width="46" height="104" rx="12" fill="#000"/><circle cx="50" cy="1106" r="15" fill="#000"/><rect x="27" y="1116" width="45" height="94" rx="12" fill="#000"/><circle cx="81" cy="1094" r="14" fill="#000"/><rect x="59" y="1104" width="43" height="106" rx="11" fill="#000"/><circle cx="123" cy="1103" r="14" fill="#000"/><rect x="103" y="1113" width="41" height="97" rx="11" fill="#000"/><circle cx="161" cy="1087" r="17" fill="#000"/><rect x="135" y="1099" width="51" height="113" rx="14" fill="#000"/><circle cx="206" cy="1087" r="18" fill="#000"/><rect x="180" y="1099" width="53" height="113" rx="14" fill="#000"/><circle cx="233" cy="1091" r="17" fill="#000"/><rect x="207" y="1103" width="52" height="109" rx="14" fill="#000"/><circle cx="264" cy="1090" r="16" fill="#000"/><rect x="241" y="1101" width="47" height="110" rx="13" fill="#000"/><circle cx="294" cy="1087" r="13" fill="#000"/><rect x="275" y="1096" width="38" height="113" rx="10" fill="#000"/><circle cx="319" cy="1105" r="13" fill="#000"/><rect x="299" y="1115" width="39" height="95" rx="11" fill="#000"/><circle cx="358" cy="1093" r="15" fill="#000"/><rect x="336" y="1104" width="44" height="107" rx="12" fill="#000"/><circle cx="398" cy="1086" r="16" fill="#000"/><rect x="374" y="1098" width="48" height="114" rx="13" fill="#000"/><circle cx="444" cy="1098" r="11" fill="#000"/><rect x="427" y="1106" width="34" height="102" rx="9" fill="#000"/><circle cx="472" cy="1101" r="15" fill="#000"/><rect x="450" y="1111" width="44" height="99" rx="12" fill="#000"/><circle cx="506" cy="1082" r="15" fill="#000"/><rect x="484" y="1092" width="45" height="118" rx="12" fill="#000"/><circle cx="539" cy="1095" r="18" fill="#000"/><rect x="512" y="1107" width="53" height="105" rx="14" fill="#000"/><circle cx="580" cy="1090" r="13" fill="#000"/><rect x="561" y="1099" width="39" height="110" rx="10" fill="#000"/><circle cx="608" cy="1101" r="16" fill="#000"/><rect x="583" y="1113" width="49" height="99" rx="13" fill="#000"/><circle cx="646" cy="1106" r="18" fill="#000"/><rect x="620" y="1118" width="53" height="94" rx="14" fill="#000"/><circle cx="675" cy="1090" r="15" fill="#000"/><rect x="653" y="1101" width="45" height="110" rx="12" fill="#000"/><circle cx="725" cy="1081" r="12" fill="#000"/><rect x="707" y="1089" width="36" height="119" rx="9" fill="#000"/><circle cx="750" cy="1095" r="15" fill="#000"/><rect x="727" y="1106" width="45" height="105" rx="12" fill="#000"/><circle cx="778" cy="1098" r="12" fill="#000"/><rect x="760" y="1107" width="36" height="102" rx="10" fill="#000"/><circle cx="808" cy="1086" r="18" fill="#000"/><rect x="782" y="1098" width="54" height="114" rx="14" fill="#000"/><circle cx="841" cy="1104" r="16" fill="#000"/><rect x="817" y="1115" width="47" height="96" rx="13" fill="#000"/><circle cx="884" cy="1091" r="12" fill="#000"/><rect x="866" y="1099" width="35" height="109" rx="9" fill="#000"/><circle cx="928" cy="1106" r="16" fill="#000"/><rect x="904" y="1117" width="47" height="94" rx="12" fill="#000"/></g>
+  <rect width="900" height="1200" filter="url(#g)" opacity="0.22"/>
+  <rect x="44" y="44" width="812" height="1112" fill="none" stroke="#f4f1ec" stroke-opacity="0.14"/>
 
-  <rect x="0" y="504" width="900" height="696" fill="url(#veil)"/>
-  <rect width="900" height="1200" filter="url(#g)" opacity="0.13"/>
-  <rect x="44" y="44" width="812" height="1112" fill="none" stroke="#f4f1ec" stroke-opacity="0.16"/>
-
-  <text x="450" y="756" text-anchor="middle" font-family="Georgia,'Times New Roman',serif"
+  <text x="450" y="720" text-anchor="middle" font-family="Georgia,'Times New Roman',serif"
       font-size="104" font-weight="700" fill="#f4f1ec" letter-spacing="1">BLUE ROOM</text>
 
-  <text x="450" y="812" text-anchor="middle"
-    font-family="Helvetica,Arial,sans-serif" font-size="26" fill="#3b82f6" letter-spacing="7">JAZZ &amp; BLUES</text>
-  <line x1="297" y1="930" x2="603" y2="930" stroke="#f4f1ec" stroke-opacity="0.3"/>
-  <text x="450" y="1002" text-anchor="middle" font-family="Helvetica,Arial,sans-serif"
-    font-size="30" fill="#f4f1ec" fill-opacity="0.85" letter-spacing="5">DOMINGO 20:00</text>
-  <text x="450" y="1098" text-anchor="middle" font-family="Georgia,serif"
-    font-size="34" fill="#b31226" letter-spacing="12" font-weight="700">BARZUO</text>
+  <text x="450" y="774" text-anchor="middle"
+    font-family="Helvetica,Arial,sans-serif" font-size="25" fill="#c9a227" letter-spacing="7">JAZZ &amp; BLUES</text>
+  <line x1="306" y1="906" x2="594" y2="906" stroke="#f4f1ec" stroke-opacity="0.25"/>
+  <text x="450" y="977.9999999999999" text-anchor="middle" font-family="Helvetica,Arial,sans-serif"
+    font-size="28" fill="#f4f1ec" fill-opacity="0.8" letter-spacing="5">DOMINGO 20:00</text>
+  <text x="450" y="1134" text-anchor="middle" font-family="Georgia,serif"
+    font-size="30" fill="#b31226" letter-spacing="12" font-weight="700">BARZUO</text>
 </svg>

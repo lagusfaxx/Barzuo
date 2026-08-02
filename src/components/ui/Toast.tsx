@@ -22,7 +22,7 @@ interface ToastApi {
 
 const ToastContext = createContext<ToastApi | null>(null);
 
-/** Notificaciones efímeras, compartidas por CMS, POS y KDS. */
+/** Notificaciones efímeras del panel. */
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
 

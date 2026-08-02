@@ -6,7 +6,7 @@ import localFont from 'next/font/local';
  *
  * - Playfair Display → titulares (eco del serif del logo).
  * - Oswald → etiquetas condensadas en versal ("RESTOBAR", navegación, botones).
- * - Inter → texto corrido e interfaces densas (POS, CMS).
+ * - Inter → texto corrido e interfaces densas (panel).
  */
 
 export const display = localFont({

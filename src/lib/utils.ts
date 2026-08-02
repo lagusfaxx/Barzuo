@@ -19,11 +19,6 @@ export function formatMoney(value: number | string | { toString(): string } | nu
   return currencyFormatter.format(n);
 }
 
-export function toNumber(value: unknown): number {
-  const n = Number(value ?? 0);
-  return Number.isFinite(n) ? n : 0;
-}
-
 const dtf = (opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('es-UY', opts);
 
 export const formatDateLong = (d: Date | string) =>
@@ -46,21 +41,6 @@ export const MONTHS_ES = [
 ];
 
 export const WEEKDAYS_ES_SHORT = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
-
-/** "hace 12 min" — usado en POS y KDS para el tiempo transcurrido. */
-export function elapsedLabel(from: Date | string, now: Date = new Date()): string {
-  const ms = now.getTime() - new Date(from).getTime();
-  const min = Math.floor(ms / 60000);
-  if (min < 1) return 'recién';
-  if (min < 60) return `${min} min`;
-  const h = Math.floor(min / 60);
-  const rest = min % 60;
-  return rest ? `${h} h ${rest} min` : `${h} h`;
-}
-
-export function elapsedMinutes(from: Date | string, now: Date = new Date()): number {
-  return Math.floor((now.getTime() - new Date(from).getTime()) / 60000);
-}
 
 /** Clave YYYY-MM-DD en hora local, para agrupar eventos por día. */
 export function dateKey(d: Date | string): string {

@@ -5,6 +5,7 @@ import useSWR from 'swr';
 import { Save } from 'lucide-react';
 import { AdminPageHeader } from './AdminShell';
 import { Button, ErrorState, Field, Input, Skeleton, Textarea } from '@/components/ui';
+import { ImageUploader } from './ImageUploader';
 import { useToast } from '@/components/ui/Toast';
 import { api, ApiClientError, fetcher } from '@/lib/client';
 
@@ -114,6 +115,22 @@ export function SettingsManager() {
           <ErrorState title="No pudimos cargar la configuración" onRetry={() => void mutate()} />
         ) : (
           <div className="max-w-3xl space-y-6">
+            <section className="surface p-5 sm:p-6">
+              <h2 className="font-display text-xl text-bone">Portada</h2>
+              <p className="mt-1 text-sm text-bone-muted">
+                La imagen de fondo de la primera pantalla del sitio. Subí un banner apaisado
+                (idealmente 1600×900 o más).
+              </p>
+              <div className="mt-5 max-w-md">
+                <ImageUploader
+                  value={values['site.hero.image'] ?? null}
+                  onChange={(url) => set('site.hero.image', url ?? '')}
+                  label="Banner de portada"
+                  aspect="wide"
+                />
+              </div>
+            </section>
+
             {GROUPS.map((group) => (
               <section key={group.title} className="surface p-5 sm:p-6">
                 <h2 className="font-display text-xl text-bone">{group.title}</h2>

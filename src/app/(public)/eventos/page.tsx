@@ -54,9 +54,8 @@ export default async function EventsPage() {
         <div className="container-x relative text-center">
           <p className="eyebrow">Agenda BARZUO</p>
           <h1 className="display-lg mt-5 text-balance">Cartelera</h1>
-          <p className="mx-auto mt-5 max-w-2xl text-balance text-base leading-relaxed text-bone-muted">
-            Tributos, bandas en vivo, DJ sets y noches temáticas. Elegí una fecha en el calendario o
-            recorré todos los shows confirmados.
+          <p className="mx-auto mt-5 max-w-xl text-balance text-base leading-relaxed text-bone-muted">
+            Elegí una fecha en el calendario o mirá todos los shows confirmados.
           </p>
         </div>
       </header>
@@ -65,8 +64,8 @@ export default async function EventsPage() {
         <div className="container-x">
           {calendarEvents.length === 0 ? (
             <EmptyState
-              title="Sin fechas confirmadas por ahora"
-              description="Estamos armando la próxima temporada de shows. Escribinos por redes para enterarte primero."
+              title="Sin fechas confirmadas"
+              description="Estamos armando la próxima tanda de shows."
             />
           ) : (
             <EventCalendar events={calendarEvents} />
@@ -78,14 +77,13 @@ export default async function EventsPage() {
         <section id="todos" className="scroll-mt-24 border-t border-ink-line py-20 sm:py-24">
           <div className="container-x">
             <SectionHeading
-              eyebrow="Todos los shows"
+              eyebrow={`${upcoming.length} ${upcoming.length === 1 ? 'fecha' : 'fechas'}`}
               title="Próximas fechas"
-              description={`${upcoming.length} ${upcoming.length === 1 ? 'evento confirmado' : 'eventos confirmados'} en la cartelera.`}
             />
             <RevealGroup className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {upcoming.map((event, i) => (
                 <RevealItem key={event.id}>
-                  <EventCard event={event} priority={i < 3} />
+                  <EventCard event={event} priority={i < 3} tilt={i % 3 === 1 ? 'right' : 'left'} />
                 </RevealItem>
               ))}
             </RevealGroup>
@@ -96,11 +94,7 @@ export default async function EventsPage() {
       {past.length > 0 && (
         <section className="border-t border-ink-line bg-ink-soft/50 py-20 sm:py-24">
           <div className="container-x">
-            <SectionHeading
-              eyebrow="Archivo"
-              title="Ya pasaron por el escenario"
-              description="Un repaso por las últimas noches de BARZUO."
-            />
+            <SectionHeading eyebrow="Archivo" title="Ya pasaron por el escenario" />
             <RevealGroup className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {past.map((event) => (
                 <RevealItem key={event.id}>

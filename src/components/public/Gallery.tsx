@@ -46,7 +46,7 @@ export function Gallery({ images }: { images: GalleryItem[] }) {
 
   return (
     <>
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
         {images.map((image, i) => (
           <motion.button
             key={image.id}
@@ -57,9 +57,7 @@ export function Gallery({ images }: { images: GalleryItem[] }) {
             viewport={{ once: true, margin: '-60px' }}
             transition={{ duration: 0.6, delay: (i % 4) * 0.08, ease: [0.22, 1, 0.36, 1] }}
             className={cn(
-              'group relative overflow-hidden rounded-xl border border-ink-line',
-              // Ritmo visual: la primera y la sexta ocupan el doble de alto
-              i === 0 || i === 5 ? 'row-span-2 aspect-square lg:aspect-[3/4]' : 'aspect-[4/3]',
+              'group relative aspect-[4/3] overflow-hidden rounded-xl border border-ink-line',
             )}
             aria-label={image.caption ? `Ampliar: ${image.caption}` : 'Ampliar imagen'}
           >

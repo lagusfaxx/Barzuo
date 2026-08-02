@@ -2,7 +2,6 @@ import { prisma } from '@/lib/db';
 import { handler, notFound, parseBody, requireUser } from '@/lib/api';
 import { eventUpdateSchema } from '@/lib/validators';
 import { uniqueSlug } from '@/lib/slug';
-import { emitTo, ROOMS } from '@/lib/realtime';
 
 export const dynamic = 'force-dynamic';
 
@@ -41,7 +40,6 @@ export async function PATCH(req: Request, { params }: Params) {
     await prisma.auditLog.create({
       data: { userId: user.id, action: 'update', entity: 'Event', entityId: id },
     });
-    emitTo([ROOMS.admin], 'events:changed', { reason: 'updated' });
 
     return { event };
   });
@@ -55,7 +53,6 @@ export async function DELETE(_req: Request, { params }: Params) {
     await prisma.auditLog.create({
       data: { userId: user.id, action: 'delete', entity: 'Event', entityId: id },
     });
-    emitTo([ROOMS.admin], 'events:changed', { reason: 'deleted' });
     return { ok: true };
   });
 }

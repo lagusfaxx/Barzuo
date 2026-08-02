@@ -71,22 +71,6 @@ export async function DELETE(_req: Request, { params }: Params) {
     if (admin.id === id) throw conflict('No podés eliminar tu propio usuario');
     await assertNotLastAdmin(id);
 
-    // Si tiene actividad operativa se bloquea en vez de borrarse, para no
-    // perder la trazabilidad de las cuentas que atendió.
-    const activity = await prisma.order.count({ where: { waiterId: id } });
-    if (activity > 0) {
-      await prisma.user.update({ where: { id }, data: { active: false } });
-      await prisma.session.updateMany({
-        where: { userId: id, revokedAt: null },
-        data: { revokedAt: new Date() },
-      });
-      return {
-        ok: true,
-        blocked: true,
-        message: 'El usuario tiene historial de servicio: se bloqueó en lugar de eliminarse.',
-      };
-    }
-
     await prisma.user.delete({ where: { id } });
     await prisma.auditLog.create({
       data: { userId: admin.id, action: 'delete', entity: 'User', entityId: id },

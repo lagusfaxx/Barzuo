@@ -1,22 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
   <defs>
-    <radialGradient id="bg" cx="50%" cy="35%" r="75%">
-      <stop offset="0%" stop-color="#1a1a20"/>
-      <stop offset="100%" stop-color="#070708"/>
-    </radialGradient>
-    <radialGradient id="glow" cx="50%" cy="42%" r="42%">
-      <stop offset="0%" stop-color="#8f0f1f" stop-opacity="0.5"/>
-      <stop offset="100%" stop-color="#8f0f1f" stop-opacity="0"/>
+    <radialGradient id="bg" cx="50%" cy="38%" r="70%">
+      <stop offset="0%" stop-color="#16161a"/>
+      <stop offset="100%" stop-color="#08080a"/>
     </radialGradient>
     
   <filter id="g">
-    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" stitchTiles="stitch"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="4" stitchTiles="stitch"/>
     <feColorMatrix type="saturate" values="0"/>
   </filter>
   </defs>
   <rect width="600" height="600" fill="url(#bg)"/>
-  <circle cx="300" cy="264" r="204.00000000000003" fill="url(#glow)"/>
-  <circle cx="300" cy="264" r="156" fill="none" stroke="#8f0f1f" stroke-opacity="0.5" stroke-width="1.5"/>
-  <text x="300" y="312" text-anchor="middle" font-size="180" >🍷</text>
-  <rect width="600" height="600" filter="url(#g)" opacity="0.13"/>
+  <ellipse cx="300" cy="444" rx="132" ry="27" fill="#000" opacity="0.55"/>
+  <text x="300" y="372" text-anchor="middle" font-size="204.00000000000003">🍷</text>
+  <rect width="600" height="600" filter="url(#g)" opacity="0.17"/>
 </svg>
